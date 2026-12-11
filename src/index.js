@@ -4,8 +4,8 @@ import { JsonStore } from './store.js';
 
 const host = process.env.HOST ?? '127.0.0.1';
 const port = Number(process.env.PORT ?? 8787);
-const dataFile = process.env.AGENT_HTTP_DATA_FILE ?? 'data/relay.json';
-const maxBodyBytes = Number(process.env.AGENT_HTTP_MAX_BODY_BYTES ?? 1_048_576);
+const dataFile = process.env.CONVEIL_DATA_FILE ?? process.env.AGENT_HTTP_DATA_FILE ?? 'data/relay.json';
+const maxBodyBytes = Number(process.env.CONVEIL_MAX_BODY_BYTES ?? process.env.AGENT_HTTP_MAX_BODY_BYTES ?? 1_048_576);
 
 const store = new JsonStore(dataFile);
 await store.load();
@@ -13,7 +13,7 @@ const service = new RelayService(store);
 const server = createHttpServer({ service, store, maxBodyBytes });
 
 server.listen(port, host, () => {
-  console.log(`Agent HTTP listening on http://${host}:${port}`);
+  console.log(`Conveil listening on http://${host}:${port}`);
 });
 
 const shutdown = () => server.close(() => process.exit(0));

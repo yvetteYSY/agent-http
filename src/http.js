@@ -91,7 +91,7 @@ function problem(error, correlationId) {
   return {
     status: known.status,
     body: {
-      type: `https://agent-http.dev/problems/${known.code}`,
+      type: `urn:conveil:problem:${known.code}`,
       title: known.title,
       status: known.status,
       detail: known.detail,
@@ -103,11 +103,11 @@ function problem(error, correlationId) {
 
 function discoveryCard(origin) {
   return {
-    name: 'Agent HTTP Relay',
+    name: 'Conveil',
     description: 'Privacy-first C2C, C2B, and B2B task relay for independently operated agents.',
     supportedInterfaces: [{
       url: `${origin}/v1`,
-      protocolBinding: 'https://agent-http.dev/bindings/rest/v1',
+      protocolBinding: 'urn:conveil:binding:rest:v1',
       protocolVersion: '0.2',
     }],
     capabilities: { streaming: true, pushNotifications: false, extendedAgentCard: false },
@@ -289,7 +289,7 @@ export function createHttpServer({ service, store, maxBodyBytes = 1_048_576 }) {
         }
       }
       const result = problem(error, correlationId);
-      const headers = result.status === 401 ? { 'www-authenticate': 'Bearer realm="agent-http"' } : {};
+      const headers = result.status === 401 ? { 'www-authenticate': 'Bearer realm="conveil"' } : {};
       send(response, result.status, result.body, correlationId, headers);
     }
   });

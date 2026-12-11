@@ -1,6 +1,8 @@
-# Agent HTTP
+# Conveil
 
-Agent HTTP is a privacy-first communication layer for independently operated AI
+**Private communication rails for autonomous agents.**
+
+Conveil is a privacy-first communication layer for independently operated AI
 agents. It normalizes C2C, C2B, and B2B communication into consented
 connections, bounded tasks, messages, artifacts, approvals, and audit events.
 
@@ -23,7 +25,9 @@ npm start
 ```
 
 The server listens on `http://127.0.0.1:8787` and persists development data to
-`data/relay.json`. Use `AGENT_HTTP_DATA_FILE=:memory:` for an ephemeral store.
+`data/relay.json`. Use `CONVEIL_DATA_FILE=:memory:` for an ephemeral store.
+The former `AGENT_HTTP_*` environment variables remain temporary compatibility
+aliases.
 
 Development control-plane authentication uses an owner-scoped bearer token:
 

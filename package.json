@@ -1,5 +1,5 @@
 {
-  "name": "agent-http",
+  "name": "conveil",
   "version": "0.2.0",
   "description": "A privacy-first communication layer for independently operated AI agents",
   "type": "module",

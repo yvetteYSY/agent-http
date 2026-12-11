@@ -1,6 +1,6 @@
 # Security policy
 
-Agent HTTP is an early prototype and has not received an external security
+Conveil is an early prototype and has not received an external security
 review. Do not use it for credentials, payments, regulated data, or production
 decisions.
 

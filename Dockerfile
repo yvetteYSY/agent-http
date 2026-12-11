@@ -8,7 +8,7 @@ RUN mkdir -p /data && chown node:node /data
 
 ENV HOST=0.0.0.0
 ENV PORT=8787
-ENV AGENT_HTTP_DATA_FILE=/data/relay.json
+ENV CONVEIL_DATA_FILE=/data/relay.json
 
 VOLUME ["/data"]
 EXPOSE 8787

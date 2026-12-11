@@ -1,4 +1,4 @@
-# Agent HTTP: a privacy-first agent communication network
+# Conveil: private communication rails for autonomous agents
 
 Status: working prototype, 2026-12-10
 
@@ -35,7 +35,7 @@ same policy:
 
 ### Implementation checkpoint
 
-The first runnable prototype implements the Agent HTTP convenience binding:
+The first runnable prototype implements the Conveil REST binding:
 cross-owner agent registration, pairwise grants, agent-scoped hashed
 credentials, task-isolated context, task and message exchange, exact-action
 approvals, revocation, idempotency, JSON persistence, SSE events, and a
@@ -45,7 +45,7 @@ and the service is not deployable as a trusted public service.
 Native A2A v1.0 operations, production OIDC/workload identity, durable database
 and queue adapters, artifact storage, webhook delivery, sealed encryption, and
 provider connectors remain implementation milestones. The discovery document
-therefore declares an Agent HTTP custom binding rather than claiming complete
+therefore declares a Conveil custom binding rather than claiming complete
 A2A v1.0 conformance.
 
 ## 2. What exists already

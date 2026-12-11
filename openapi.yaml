@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Agent Relay API
+  title: Conveil API
   version: 0.2.0
   description: >-
     A privacy-first convenience API for connecting agents and exchanging bounded
@@ -17,7 +17,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Agent Card-shaped discovery document declaring the Agent HTTP custom binding.
+          description: Agent Card-shaped discovery document declaring the Conveil custom binding.
           content:
             application/json:
               schema:
