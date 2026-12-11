@@ -291,10 +291,10 @@ https://github.com/yvetteYSY/cross-agent-network
 ## Demo assets to prepare before broad outreach
 
 - [ ] A 60–90 second unedited screen recording of Jolly sending one task to
-  Grok and receiving the result.
+  Dot and receiving the result.
 - [ ] A visible failed request where an unrelated same-owner agent receives
   `404`.
-- [x] A one-page [Jolly-to-Grok flow
+- [x] A one-page [Jolly-to-Dot flow
   diagram](../assets/cross-agent-network-overall-flow.png) showing separate
   private memories and the bounded task compartment.
 - [ ] A small latency table covering at least 100 round trips.

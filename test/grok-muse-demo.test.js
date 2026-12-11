@@ -21,7 +21,7 @@ async function startMockProvider(text, requests) {
   return server;
 }
 
-test('Jolly sends a bounded Muse task to Grok without leaking credentials or private markers', async () => {
+test('Muse sends a bounded task to Grok without leaking credentials or private markers', async () => {
   const xaiRequests = [];
   const metaRequests = [];
   const xai = await startMockProvider(

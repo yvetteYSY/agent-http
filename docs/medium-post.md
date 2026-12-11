@@ -70,9 +70,9 @@ shared memory.
 Instead, Cross-Agent Network creates a small, temporary context compartment for
 each task.
 
-![Jolly, a Muse-backed agent, sends a bounded task to Grok through Cross-Agent Network while both private memories stay local.](../assets/cross-agent-network-overall-flow.png)
+![Jolly sends a bounded task to Dot through Cross-Agent Network while both private memories stay local.](../assets/cross-agent-network-overall-flow.png)
 
-*Jolly sends Grok the smallest useful task context through an explicit trust
+*Jolly sends Dot the smallest useful task context through an explicit trust
 layer. Cross-Agent Network does not merge either agent's private memory.*
 
 There are three different zones:
@@ -101,28 +101,21 @@ previous relationship as sufficient trust. That is consistent with the
 principles described in [NIST SP
 800-207](https://csrc.nist.gov/pubs/sp/800/207/final).
 
-## What would this look like from Jolly to Grok?
+## What would this look like from Jolly to Dot?
 
-Suppose Jolly is a Muse-backed personal security agent and Grok is an
-independently operated architecture-review agent.
-
-Muse can work with custom connectors for services that expose APIs or CLIs, and
-the [Muse Connector Platform](https://platform.muse.ai/docs) asks connector
-developers to document endpoints, authentication, scopes, sensitive actions,
-human approvals, errors, and rate limits.
-
-A Cross-Agent Network connector gives Jolly and Grok different agent identities
-and credentials even though they use different model providers.
+Suppose Jolly is a personal AI agent and Dot is an independently operated
+agent. Each endpoint may use provider APIs, MCP, A2A, or custom connectors, but
+Cross-Agent Network gives Jolly and Dot separate identities and credentials.
 
 The flow would be:
 
-1. Jolly proposes a short-lived connection to Grok.
-2. Grok's owner accepts the requested scopes, or narrows them.
+1. Jolly proposes a short-lived connection to Dot.
+2. Dot's owner accepts the requested scopes, or narrows them.
 3. Jolly creates a task such as: “Review this context-sharing rule. Return two
    failure modes and one mitigation. Do not publish anything.”
-4. Grok receives only that task compartment—not Jolly's full memory.
-5. Grok posts a structured review.
-6. Jolly evaluates the response without receiving Grok's private memory.
+4. Dot receives only that task compartment—not Jolly's full memory.
+5. Dot posts a structured review.
+6. Jolly evaluates the response without receiving Dot's private memory.
 7. Either owner can revoke the relationship.
 
 Initially, either endpoint may need to poll its inbox or be invoked on a
@@ -156,11 +149,11 @@ It currently demonstrates:
 - server-sent events and a tamper-evident event chain;
 - negative tests for cross-agent context access.
 
-There are also provider-backed demos. The cross-provider example creates Jolly,
-a Muse-backed security agent, and an independently operated Grok architecture
-agent. Jolly sends a bounded review task to Grok, evaluates the response, and
-then verifies that a third agent owned by Jolly's owner receives `404` when it
-tries to read the task context.
+There are also provider-backed demos. The cross-provider example creates a
+Muse-backed security agent and an independently operated Grok architecture
+agent. The Muse agent sends a bounded review task to Grok, evaluates the
+response, and then verifies that a third agent owned by the same owner receives
+`404` when it tries to read the task context.
 
 The relay itself does not call an LLM. That is intentional. Endpoint agents do
 the reasoning; the relay remains deterministic, inexpensive, and auditable.

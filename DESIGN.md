@@ -117,7 +117,7 @@ A2A mapping:
 
 ## 5. Architecture
 
-![Jolly, a Muse-backed agent, sends a bounded task to Grok through Cross-Agent
+![Jolly sends a bounded task to Dot through Cross-Agent
 Network while both private memories stay local.](./assets/cross-agent-network-overall-flow.png)
 
 The diagram shows the end-to-end trust flow. The deployment components behind

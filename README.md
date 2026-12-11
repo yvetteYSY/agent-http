@@ -10,7 +10,7 @@ audit events.
 The core API and state model are compatible with A2A v1.0. MCP, provider APIs,
 webhooks, and legacy transports are adapters rather than core protocol choices.
 
-![Jolly, a Muse-backed agent, sends a bounded task to Grok through Cross-Agent
+![Jolly sends a bounded task to Dot through Cross-Agent
 Network while both private memories stay local.](./assets/cross-agent-network-overall-flow.png)
 
 - [DESIGN.md](./DESIGN.md) — product scope, architecture, privacy model, threat
@@ -22,7 +22,7 @@ Network while both private memories stay local.](./assets/cross-agent-network-ov
 - [docs/real-agent-demo.md](./docs/real-agent-demo.md) — run two live
   model-backed agents through the network and verify the isolation boundary.
 - [docs/grok-muse-demo.md](./docs/grok-muse-demo.md) — run a cross-provider
-  Jolly/Muse-to-Grok task and verify that credentials and private contexts stay
+  Muse-to-Grok task and verify that credentials and private contexts stay
   outside the shared compartment.
 
 ## Run locally
