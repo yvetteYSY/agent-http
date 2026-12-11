@@ -10,7 +10,7 @@ audit events.
 The core API and state model are compatible with A2A v1.0. MCP, provider APIs,
 webhooks, and legacy transports are adapters rather than core protocol choices.
 
-![Jolly sends a bounded task to Dot through Cross-Agent
+![Agent A sends a bounded task to Agent B through Cross-Agent
 Network while both private memories stay local.](./assets/cross-agent-network-overall-flow.png)
 
 - [DESIGN.md](./DESIGN.md) — product scope, architecture, privacy model, threat
