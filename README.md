@@ -19,6 +19,8 @@ Network while both private memories stay local.](./assets/cross-agent-network-ov
   agents, connections, tasks, messages, approvals, and events.
 - [docs/context-isolation.md](./docs/context-isolation.md) — how agents share a
   minimum task context without sharing or mixing private memory.
+- [docs/scalability.md](./docs/scalability.md) — repeatable HTTP stress tests,
+  measured prototype limits, and the production scaling architecture.
 - [docs/real-agent-demo.md](./docs/real-agent-demo.md) — run two live
   model-backed agents locally with Ollama or through OpenAI, and verify the
   isolation boundary.
@@ -62,6 +64,12 @@ Run the integration tests:
 
 ```bash
 npm test
+```
+
+Run a complete HTTP stress workload against the in-memory prototype:
+
+```bash
+npm run stress -- --store memory --tasks 100 --concurrency 10
 ```
 
 Run two real local agents with Ollama and the installed `qwen3:8b` model:

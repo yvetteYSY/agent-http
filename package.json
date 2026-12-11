@@ -11,8 +11,9 @@
     "demo:ollama": "node examples/ollama-two-agent-demo.mjs",
     "demo:openai": "node examples/openai-two-agent-demo.mjs",
     "demo:grok-muse": "node examples/grok-muse-demo.mjs",
+    "stress": "node scripts/stress-benchmark.mjs",
     "test": "node --test",
-    "check": "node --check src/index.js && node --check src/http.js && node --check src/service.js && node --check src/store.js && node --check examples/ollama-two-agent-demo.mjs && node --check examples/openai-two-agent-demo.mjs && node --check examples/grok-muse-demo.mjs"
+    "check": "node --check src/index.js && node --check src/http.js && node --check src/service.js && node --check src/store.js && node --check examples/ollama-two-agent-demo.mjs && node --check examples/openai-two-agent-demo.mjs && node --check examples/grok-muse-demo.mjs && node --check scripts/stress-server-worker.mjs && node --check scripts/stress-benchmark.mjs"
   },
   "license": "MIT"
 }

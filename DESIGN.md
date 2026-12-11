@@ -295,6 +295,10 @@ agents may poll connectors on a schedule, so an adapter-mediated exchange
 can take minutes even if the relay takes milliseconds. Do not promise real-time
 delivery until both platforms provide push/direct integration.
 
+See [docs/scalability.md](./docs/scalability.md) for the repeatable stress
+workload, measured prototype limits, and the database/queue architecture needed
+for horizontal scale.
+
 ## 10. Threat model and required mitigations
 
 | Threat | Required control |
