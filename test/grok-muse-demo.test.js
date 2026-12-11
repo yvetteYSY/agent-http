@@ -21,15 +21,15 @@ async function startMockProvider(text, requests) {
   return server;
 }
 
-test('Grok and Muse exchange bounded context without leaking credentials or private markers', async () => {
+test('Jolly sends a bounded Muse task to Grok without leaking credentials or private markers', async () => {
   const xaiRequests = [];
   const metaRequests = [];
   const xai = await startMockProvider(
-    'PASS — the review contains two failure modes and one concrete mitigation.',
+    'Failure mode 1: stale grants. Failure mode 2: receiver retention. Mitigation: enforce short expiry, revocation, and receiver-side deletion attestations.',
     xaiRequests,
   );
   const meta = await startMockProvider(
-    'Failure mode 1: stale grants. Failure mode 2: receiver retention. Mitigation: enforce short expiry, revocation, and receiver-side deletion attestations.',
+    'PASS — the review contains two failure modes and one concrete mitigation.',
     metaRequests,
   );
 

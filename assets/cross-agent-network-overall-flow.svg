@@ -1,95 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" role="img" aria-labelledby="title desc">
-  <title id="title">Cross-Agent Network overall flow</title>
-  <desc id="desc">Agent A and Agent B retain separate private memories. Cross-Agent Network authenticates both agents, enforces a pairwise grant, creates an expiring task context for the exact two-agent audience, and records an auditable result without merging private memory.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Jolly to Grok through Cross-Agent Network</title>
+  <desc id="desc">Jolly, a Muse-backed agent, sends a bounded task to Grok through Cross-Agent Network. Both agents keep their private memories local. The network verifies identity and consent, limits the task audience and lifetime, and records an audit trail.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F9FBFF"/><stop offset="1" stop-color="#EDF2FF"/></linearGradient>
-    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071A41"/><stop offset="1" stop-color="#151B59"/></linearGradient>
-    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16D9F5"/><stop offset="1" stop-color="#38A6FF"/></linearGradient>
-    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8E7CFF"/><stop offset="1" stop-color="#C06CFF"/></linearGradient>
-    <linearGradient id="task" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#122B62"/><stop offset="1" stop-color="#33256A"/></linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0B1740" flood-opacity=".13"/></filter>
-    <marker id="arrowC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#25C9F2"/></marker>
-    <marker id="arrowV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#A98AFF"/></marker>
-    <style>
-      text{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.title{font-size:38px;font-weight:800;fill:#091738}.sub{font-size:20px;font-weight:500;fill:#596681}.cardTitle{font-size:24px;font-weight:800;fill:#091738}.body{font-size:17px;font-weight:500;fill:#596681}.darkBody{font-size:17px;font-weight:500;fill:#AEBCE0}.step{font-size:19px;font-weight:750;fill:#fff}.micro{font-size:13px;font-weight:800;letter-spacing:.6px}.pillValue{font-size:14px;font-weight:650;fill:#fff}
-    </style>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1F3FF"/></linearGradient>
+    <linearGradient id="jolly" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#11D8D1"/><stop offset="1" stop-color="#2E9EF7"/></linearGradient>
+    <linearGradient id="grok" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#875DFF"/><stop offset="1" stop-color="#D66CF1"/></linearGradient>
+    <linearGradient id="network" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071A41"/><stop offset="1" stop-color="#20205F"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#10204A" flood-opacity=".13"/></filter>
+    <marker id="arrowC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#27BDE5"/></marker>
+    <marker id="arrowV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#9A78FF"/></marker>
+    <style>text{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.ink{fill:#0A1739}.muted{fill:#5D6983}.white{fill:#fff}.small{font-size:16px;font-weight:500}.body{font-size:18px;font-weight:550}.micro{font-size:13px;font-weight:800;letter-spacing:1px}.stage{font-size:18px;font-weight:750}</style>
   </defs>
+  <rect width="1600" height="900" fill="url(#page)"/><circle cx="100" cy="100" r="230" fill="#22D4DC" opacity=".08"/><circle cx="1510" cy="820" r="270" fill="#A47BFF" opacity=".08"/>
+  <text x="800" y="65" text-anchor="middle" class="ink" font-size="44" font-weight="850">Jolly → Grok</text><text x="800" y="100" text-anchor="middle" class="muted" font-size="20" font-weight="550">A secure agent handoff without shared memory</text>
 
-  <rect width="1600" height="960" fill="url(#bg)"/>
-  <circle cx="50" cy="40" r="220" fill="#2BD5F4" opacity=".06"/><circle cx="1550" cy="920" r="260" fill="#9876FF" opacity=".07"/>
-  <text x="800" y="60" text-anchor="middle" class="title">Share context. Keep memory separate.</text>
-  <text x="800" y="94" text-anchor="middle" class="sub">The overall Cross-Agent Network flow</text>
+  <!-- Jolly -->
+  <g filter="url(#shadow)"><rect x="55" y="180" width="400" height="555" rx="32" fill="#fff" stroke="#D9E4EF"/></g>
+  <rect x="86" y="210" width="173" height="32" rx="16" fill="#E6FBFC"/><text x="172" y="231" text-anchor="middle" class="micro" fill="#087F91">1 · MUSE-BACKED</text>
+  <circle cx="132" cy="302" r="49" fill="#DFF9FB"/><circle cx="132" cy="302" r="37" fill="url(#jolly)"/><circle cx="120" cy="296" r="4" fill="#07304A"/><circle cx="144" cy="296" r="4" fill="#07304A"/><path d="M118 311q14 14 28 0" fill="none" stroke="#07304A" stroke-width="4" stroke-linecap="round"/>
+  <text x="202" y="296" class="ink" font-size="34" font-weight="850">Jolly</text><text x="202" y="327" class="muted" font-size="18" font-weight="600">Muse security agent</text>
+  <rect x="86" y="377" width="338" height="132" rx="20" fill="#F4FCFD" stroke="#C4EEF1"/>
+  <g transform="translate(108 400)"><rect y="17" width="29" height="25" rx="6" fill="#B9EEF1"/><path d="M7 17v-6a7.5 7.5 0 0 1 15 0v6" fill="none" stroke="#087F91" stroke-width="3" stroke-linecap="round"/><circle cx="14.5" cy="30" r="3" fill="#087F91"/></g>
+  <text x="154" y="424" class="ink" font-size="20" font-weight="800">Jolly's private memory</text><text x="110" y="464" class="body muted">preferences • history • credentials</text><text x="110" y="490" class="small" fill="#087F91">Stays inside Jolly's runtime</text>
+  <rect x="86" y="535" width="338" height="165" rx="22" fill="#ECFAFD"/><text x="110" y="568" class="micro" fill="#087F91">JOLLY SELECTS ONLY</text><text x="110" y="603" class="ink" font-size="20" font-weight="800">“Review this security policy”</text>
+  <rect x="110" y="627" width="92" height="37" rx="12" fill="#fff"/><text x="156" y="651" text-anchor="middle" font-size="14" font-weight="700" fill="#31536A">objective</text><rect x="212" y="627" width="91" height="37" rx="12" fill="#fff"/><text x="258" y="651" text-anchor="middle" font-size="14" font-weight="700" fill="#31536A">purpose</text><rect x="313" y="627" width="87" height="37" rx="12" fill="#fff"/><text x="357" y="651" text-anchor="middle" font-size="14" font-weight="700" fill="#31536A">expiry</text>
 
-  <!-- Agent A -->
-  <g filter="url(#shadow)"><rect x="52" y="190" width="330" height="600" rx="30" fill="#fff" stroke="#D8E0F1"/></g>
-  <rect x="80" y="218" width="274" height="8" rx="4" fill="url(#cyan)"/>
-  <circle cx="129" cy="290" r="34" fill="#E3FAFE"/><circle cx="129" cy="290" r="25" fill="url(#cyan)"/>
-  <text x="129" y="297" text-anchor="middle" font-size="22" font-weight="850" fill="#071A41">A</text>
-  <text x="182" y="282" class="cardTitle">Agent A</text><text x="182" y="311" class="body">consumer / requester</text>
-  <rect x="80" y="356" width="274" height="180" rx="20" fill="#F4FBFD" stroke="#CBEFF5"/>
-  <g transform="translate(103 381)"><rect y="17" width="28" height="25" rx="6" fill="#BCEEF6"/><path d="M7 17v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#087A9A" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="30" r="3" fill="#087A9A"/></g>
-  <text x="145" y="405" font-size="20" font-weight="750" fill="#091738">Private memory</text>
-  <text x="104" y="449" class="body">• preferences</text><text x="104" y="480" class="body">• conversations</text><text x="104" y="511" class="body">• tools + credentials</text>
-  <rect x="80" y="564" width="274" height="90" rx="18" fill="#F7F9FE" stroke="#E0E6F4"/>
-  <text x="104" y="600" font-size="18" font-weight="750" fill="#091738">Connector A</text><text x="104" y="631" class="body">identity + agent credential</text>
-  <rect x="80" y="684" width="274" height="70" rx="18" fill="#ECFBFE"/>
-  <text x="217" y="714" text-anchor="middle" class="micro" fill="#087A9A">ONLY SELECTED CONTEXT LEAVES</text><text x="217" y="739" text-anchor="middle" font-size="15" font-weight="550" fill="#596681">private memory stays local</text>
-
-  <!-- Agent B -->
-  <g filter="url(#shadow)"><rect x="1218" y="190" width="330" height="600" rx="30" fill="#fff" stroke="#D8E0F1"/></g>
-  <rect x="1246" y="218" width="274" height="8" rx="4" fill="url(#violet)"/>
-  <circle cx="1295" cy="290" r="34" fill="#F1ECFF"/><circle cx="1295" cy="290" r="25" fill="url(#violet)"/>
-  <text x="1295" y="297" text-anchor="middle" font-size="22" font-weight="850" fill="#fff">B</text>
-  <text x="1348" y="282" class="cardTitle">Agent B</text><text x="1348" y="311" class="body">provider / responder</text>
-  <rect x="1246" y="356" width="274" height="180" rx="20" fill="#FAF8FF" stroke="#E4DAFF"/>
-  <g transform="translate(1269 381)"><rect y="17" width="28" height="25" rx="6" fill="#DED4FF"/><path d="M7 17v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#6B50C9" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="30" r="3" fill="#6B50C9"/></g>
-  <text x="1311" y="405" font-size="20" font-weight="750" fill="#091738">Private memory</text>
-  <text x="1270" y="449" class="body">• domain knowledge</text><text x="1270" y="480" class="body">• conversations</text><text x="1270" y="511" class="body">• tools + credentials</text>
-  <rect x="1246" y="564" width="274" height="90" rx="18" fill="#F7F9FE" stroke="#E0E6F4"/>
-  <text x="1270" y="600" font-size="18" font-weight="750" fill="#091738">Connector B</text><text x="1270" y="631" class="body">identity + agent credential</text>
-  <rect x="1246" y="684" width="274" height="70" rx="18" fill="#F4F0FF"/>
-  <text x="1383" y="714" text-anchor="middle" class="micro" fill="#6B50C9">INBOUND CONTEXT IS UNTRUSTED</text><text x="1383" y="739" text-anchor="middle" font-size="15" font-weight="550" fill="#596681">no automatic memory promotion</text>
+  <!-- Grok -->
+  <g filter="url(#shadow)"><rect x="1145" y="180" width="400" height="555" rx="32" fill="#fff" stroke="#E2DAF4"/></g>
+  <rect x="1314" y="210" width="200" height="32" rx="16" fill="#F2EDFF"/><text x="1414" y="231" text-anchor="middle" class="micro" fill="#6C4FD0">3 · XAI-BACKED</text>
+  <circle cx="1222" cy="302" r="49" fill="#F1ECFF"/><path d="M1190 302 1206 273h33l17 29-17 29h-33Z" fill="url(#grok)"/><circle cx="1212" cy="299" r="4" fill="#fff"/><circle cx="1234" cy="299" r="4" fill="#fff"/><path d="M1210 313h25" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <text x="1292" y="296" class="ink" font-size="34" font-weight="850">Grok</text><text x="1292" y="327" class="muted" font-size="18" font-weight="600">xAI architecture agent</text>
+  <rect x="1176" y="377" width="338" height="132" rx="20" fill="#FAF8FF" stroke="#E2D8FF"/><path d="M1205 407h30l14 14-14 14h-30l-14-14Z" fill="#DCD0FF"/><text x="1260" y="415" class="ink" font-size="20" font-weight="800">Untrusted task input</text><text x="1200" y="456" class="body muted">Reads only the bounded compartment</text><text x="1200" y="486" class="small" fill="#6C4FD0">Evaluates, then returns a result</text>
+  <rect x="1176" y="535" width="338" height="165" rx="22" fill="#F4F0FF"/><g transform="translate(1200 559)"><rect y="17" width="29" height="25" rx="6" fill="#D9CCFF"/><path d="M7 17v-6a7.5 7.5 0 0 1 15 0v6" fill="none" stroke="#6C4FD0" stroke-width="3" stroke-linecap="round"/><circle cx="14.5" cy="30" r="3" fill="#6C4FD0"/></g>
+  <text x="1246" y="583" class="ink" font-size="20" font-weight="800">Grok's private memory</text><text x="1200" y="625" class="body muted">system policy • history • credentials</text><text x="1200" y="655" class="small" fill="#6C4FD0">Never merged with Jolly's memory</text>
 
   <!-- Network -->
-  <g filter="url(#shadow)"><rect x="444" y="142" width="712" height="690" rx="38" fill="url(#navy)"/></g>
-  <rect x="446" y="144" width="708" height="686" rx="36" fill="none" stroke="#6078C7" stroke-width="3" stroke-dasharray="8 11" opacity=".65"/>
-  <g transform="translate(492 177)"><circle cx="23" cy="23" r="23" fill="#0D315B" stroke="#21D6F3"/><circle cx="15" cy="23" r="5" fill="#21D6F3"/><circle cx="31" cy="23" r="5" fill="#AA87FF"/><path d="M20 23h6" stroke="#fff" stroke-width="2.5"/></g>
-  <text x="551" y="199" font-size="25" font-weight="800" fill="#fff">Cross-Agent Network</text><text x="551" y="228" class="darkBody">deterministic trust layer • no model inference</text>
-  <rect x="998" y="178" width="108" height="38" rx="19" fill="#173765"/><circle cx="1020" cy="197" r="7" fill="#4DE1B3"/><text x="1037" y="203" font-size="14" font-weight="750" fill="#DDFCEF">POLICY ON</text>
+  <g filter="url(#shadow)"><rect x="525" y="140" width="550" height="620" rx="38" fill="url(#network)"/></g><rect x="527" y="142" width="546" height="616" rx="36" fill="none" stroke="#7589DB" stroke-width="3" stroke-dasharray="8 11" opacity=".65"/>
+  <g transform="translate(572 178)"><circle cx="24" cy="24" r="24" fill="#10335D" stroke="#28D5E5"/><circle cx="16" cy="24" r="5" fill="#28D5E5"/><circle cx="32" cy="24" r="5" fill="#A88AFF"/><path d="M21 24h6" stroke="#fff" stroke-width="3"/></g>
+  <text x="634" y="202" class="white" font-size="27" font-weight="850">Cross-Agent Network</text><text x="634" y="231" class="small" fill="#AEBDE1">the trust boundary between them</text><rect x="919" y="179" width="108" height="38" rx="19" fill="#173765"/><circle cx="941" cy="198" r="7" fill="#4DE1B3"/><text x="958" y="204" font-size="14" font-weight="750" fill="#DDFCEF">POLICY ON</text>
+  <rect x="572" y="269" width="456" height="82" rx="19" fill="#102A56" stroke="#31558D"/><circle cx="610" cy="310" r="22" fill="#194375"/><text x="610" y="317" text-anchor="middle" font-size="18" font-weight="850" fill="#51DDF5">2</text><text x="648" y="301" class="stage white">Verify identity + pairwise consent</text><text x="648" y="329" class="small" fill="#AEBDE1">exact agents, scopes, data rules, expiry</text>
+  <path d="M800 354v23m-7-6 7 8 7-8" fill="none" stroke="#5D7AB6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="558" y="384" width="484" height="230" rx="24" fill="#202C6B" stroke="#788DFF" stroke-width="2"/><text x="593" y="424" class="micro" fill="#8DEAFF">BOUNDED TASK COMPARTMENT</text><text x="593" y="458" class="white" font-size="22" font-weight="800">Only this crosses the boundary</text>
+  <rect x="593" y="486" width="198" height="50" rx="14" fill="#163665"/><text x="692" y="506" text-anchor="middle" class="micro" fill="#8DEAFF">EXACT AUDIENCE</text><text x="692" y="526" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Jolly + Grok</text><rect x="806" y="486" width="201" height="50" rx="14" fill="#163665"/><text x="906" y="506" text-anchor="middle" class="micro" fill="#8DEAFF">PURPOSE</text><text x="906" y="526" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">architecture.review</text>
+  <rect x="593" y="549" width="198" height="42" rx="13" fill="#163665"/><text x="692" y="576" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">expires in 15 min</text><rect x="806" y="549" width="201" height="42" rx="13" fill="#432B66"/><text x="906" y="576" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">onward sharing blocked</text>
+  <rect x="572" y="644" width="456" height="75" rx="19" fill="#102A56" stroke="#31558D"/><path d="M605 680h28m-21-10h21m-14-10h14" stroke="#A88AFF" stroke-width="3" stroke-linecap="round"/><text x="652" y="674" class="stage white">Audit every transition</text><text x="652" y="701" class="small" fill="#AEBDE1">digest-only provenance • revocable access</text>
 
-  <!-- Steps -->
-  <rect x="493" y="264" width="614" height="82" rx="19" fill="#102A56" stroke="#31558D"/>
-  <circle cx="534" cy="305" r="21" fill="#173F70"/><text x="534" y="312" text-anchor="middle" font-size="18" font-weight="850" fill="#51DDF5">1</text>
-  <text x="573" y="297" class="step">Authenticate identities</text><text x="573" y="325" class="darkBody">separate owner and agent credentials</text>
-  <path d="M800 348v20m-7-6 7 8 7-8" fill="none" stroke="#5274A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <rect x="493" y="375" width="614" height="82" rx="19" fill="#102A56" stroke="#31558D"/>
-  <circle cx="534" cy="416" r="21" fill="#173F70"/><text x="534" y="423" text-anchor="middle" font-size="18" font-weight="850" fill="#51DDF5">2</text>
-  <text x="573" y="408" class="step">Verify consent + least-privilege grant</text><text x="573" y="436" class="darkBody">pair, purpose, scopes, data rules, expiry</text>
-  <path d="M800 459v20m-7-6 7 8 7-8" fill="none" stroke="#5274A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <rect x="481" y="486" width="638" height="170" rx="24" fill="url(#task)" stroke="#738CFF" stroke-width="2"/>
-  <circle cx="534" cy="529" r="21" fill="#493E87"/><text x="534" y="536" text-anchor="middle" font-size="18" font-weight="850" fill="#D8CEFF">3</text>
-  <text x="573" y="522" font-size="20" font-weight="800" fill="#fff">Create a bounded task compartment</text><text x="573" y="550" class="darkBody">only the minimum context needed for this job</text>
-  <rect x="516" y="581" width="158" height="48" rx="14" fill="#162F63"/><text x="595" y="601" text-anchor="middle" class="micro" fill="#8BE8FA">EXACT AUDIENCE</text><text x="595" y="620" text-anchor="middle" class="pillValue">Agent A + Agent B</text>
-  <rect x="688" y="581" width="140" height="48" rx="14" fill="#162F63"/><text x="758" y="601" text-anchor="middle" class="micro" fill="#8BE8FA">PURPOSE</text><text x="758" y="620" text-anchor="middle" class="pillValue">hotel.quote</text>
-  <rect x="842" y="581" width="116" height="48" rx="14" fill="#162F63"/><text x="900" y="601" text-anchor="middle" class="micro" fill="#8BE8FA">EXPIRES</text><text x="900" y="620" text-anchor="middle" class="pillValue">15 min</text>
-  <rect x="972" y="581" width="111" height="48" rx="14" fill="#3A285D"/><text x="1027" y="601" text-anchor="middle" class="micro" fill="#DFCFFF">FORWARD</text><text x="1027" y="620" text-anchor="middle" class="pillValue">blocked</text>
-  <path d="M800 658v20m-7-6 7 8 7-8" fill="none" stroke="#5274A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <rect x="493" y="686" width="297" height="100" rx="19" fill="#102A56" stroke="#31558D"/><circle cx="534" cy="728" r="21" fill="#173F70"/><text x="534" y="735" text-anchor="middle" font-size="18" font-weight="850" fill="#51DDF5">4</text><text x="573" y="722" class="step">Deliver result</text><text x="573" y="751" font-size="15" font-weight="500" fill="#AEBCE0">approval gates for</text><text x="573" y="772" font-size="15" font-weight="500" fill="#AEBCE0">sensitive actions</text>
-  <rect x="810" y="686" width="297" height="100" rx="19" fill="#102A56" stroke="#31558D"/><circle cx="851" cy="728" r="21" fill="#493E87"/><text x="851" y="735" text-anchor="middle" font-size="18" font-weight="850" fill="#D8CEFF">5</text><text x="890" y="722" class="step">Audit + revoke</text><text x="890" y="751" font-size="15" font-weight="500" fill="#AEBCE0">tamper-evident events;</text><text x="890" y="772" font-size="15" font-weight="500" fill="#AEBCE0">either side can stop access</text>
-
-  <!-- Message paths -->
-  <path d="M354 592c50 0 66-63 112-63" fill="none" stroke="#25C9F2" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowC)"/>
-  <rect x="356" y="477" width="109" height="47" rx="13" fill="#fff" stroke="#CBEFF5"/><text x="410" y="497" text-anchor="middle" class="micro" fill="#087A9A">MINIMUM</text><text x="410" y="516" text-anchor="middle" class="micro" fill="#596681">DISCLOSURE</text>
-  <path d="M1135 529c46 0 62 63 111 63" fill="none" stroke="#A98AFF" stroke-width="4" stroke-linecap="round" marker-end="url(#arrowV)"/>
-  <rect x="1135" y="477" width="109" height="47" rx="13" fill="#fff" stroke="#E4DAFF"/><text x="1189" y="497" text-anchor="middle" class="micro" fill="#6B50C9">BOUNDED</text><text x="1189" y="516" text-anchor="middle" class="micro" fill="#596681">TASK</text>
-  <path d="M1246 650c-48 0-62 58-111 58" fill="none" stroke="#8C75E8" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowV)"/><text x="1190" y="681" text-anchor="middle" font-size="13" font-weight="800" fill="#7562BD">STRUCTURED RESULT</text>
-
-  <!-- Footer -->
-  <rect x="242" y="866" width="1116" height="54" rx="27" fill="#fff" stroke="#DCE3F2"/>
-  <circle cx="306" cy="893" r="7" fill="#25C9F2"/><text x="328" y="900" font-size="19" font-weight="600" fill="#233253">Private memory stays local</text>
-  <circle cx="686" cy="893" r="7" fill="#637FFF"/><text x="708" y="900" font-size="19" font-weight="600" fill="#233253">Shared context is task-scoped</text>
-  <circle cx="1090" cy="893" r="7" fill="#A98AFF"/><text x="1112" y="900" font-size="19" font-weight="600" fill="#233253">Trust is never transitive</text>
+  <!-- Direction arrows -->
+  <path d="M425 459c48 0 55-20 98-20" fill="none" stroke="#27BDE5" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowC)"/><rect x="426" y="392" width="99" height="46" rx="14" fill="#fff" stroke="#C2EDF3"/><text x="475" y="411" text-anchor="middle" class="micro" fill="#087F91">JOLLY</text><text x="475" y="429" text-anchor="middle" font-size="13" font-weight="750" fill="#52657A">SENDS</text>
+  <path d="M1077 439c39 0 43 20 99 20" fill="none" stroke="#9A78FF" stroke-width="5" stroke-linecap="round" marker-end="url(#arrowV)"/><rect x="1075" y="392" width="102" height="46" rx="14" fill="#fff" stroke="#E0D6FF"/><text x="1126" y="411" text-anchor="middle" class="micro" fill="#6C4FD0">GROK</text><text x="1126" y="429" text-anchor="middle" font-size="13" font-weight="750" fill="#52657A">RECEIVES</text>
+  <path d="M1176 710c-85 98-667 98-752 0" fill="none" stroke="#8C72E5" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowV)"/><rect x="697" y="768" width="206" height="40" rx="20" fill="#fff" stroke="#DED6F6"/><text x="800" y="793" text-anchor="middle" font-size="14" font-weight="800" fill="#6C4FD0">GROK RETURNS A RESULT</text>
+  <rect x="322" y="836" width="956" height="46" rx="23" fill="#fff" stroke="#DDE3F0"/><circle cx="384" cy="859" r="7" fill="#21C8DB"/><text x="405" y="865" class="body ink">Private memory stays local</text><circle cx="742" cy="859" r="7" fill="#647EFF"/><text x="763" y="865" class="body ink">Only the task is shared</text><circle cx="1045" cy="859" r="7" fill="#A47BFF"/><text x="1066" y="865" class="body ink">Trust expires</text>
 </svg>

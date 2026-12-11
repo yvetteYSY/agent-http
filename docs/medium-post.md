@@ -70,10 +70,10 @@ shared memory.
 Instead, Cross-Agent Network creates a small, temporary context compartment for
 each task.
 
-![Cross-Agent Network overall flow: private agent memories remain separate while a consented, expiring task context passes through the trust layer.](../assets/cross-agent-network-overall-flow.png)
+![Jolly, a Muse-backed agent, sends a bounded task to Grok through Cross-Agent Network while both private memories stay local.](../assets/cross-agent-network-overall-flow.png)
 
-*Cross-Agent Network carries the smallest useful task context through an
-explicit trust layer. It does not merge either agent's private memory.*
+*Jolly sends Grok the smallest useful task context through an explicit trust
+layer. Cross-Agent Network does not merge either agent's private memory.*
 
 There are three different zones:
 
@@ -101,32 +101,32 @@ previous relationship as sufficient trust. That is consistent with the
 principles described in [NIST SP
 800-207](https://csrc.nist.gov/pubs/sp/800/207/final).
 
-## What would this look like with two Muse agents?
+## What would this look like from Jolly to Grok?
 
-Suppose two people each operate a Meta Muse personal agent—or one person has
-two Muse agents with different roles.
+Suppose Jolly is a Muse-backed personal security agent and Grok is an
+independently operated architecture-review agent.
 
 Muse can work with custom connectors for services that expose APIs or CLIs, and
 the [Muse Connector Platform](https://platform.muse.ai/docs) asks connector
 developers to document endpoints, authentication, scopes, sensitive actions,
 human approvals, errors, and rate limits.
 
-A Cross-Agent Network connector could give each Muse instance a different
-agent identity and credential.
+A Cross-Agent Network connector gives Jolly and Grok different agent identities
+and credentials even though they use different model providers.
 
 The flow would be:
 
-1. Muse A proposes a short-lived connection to Muse B.
-2. Muse B's owner accepts the requested scopes, or narrows them.
-3. Muse A creates a task such as: “Return one refundable hotel offer for these
-   dates under $500. Do not purchase anything.”
-4. Muse B receives only that task compartment—not Muse A's full memory.
-5. Muse B posts a structured offer.
-6. A purchase attempt becomes a separate, exact-action approval request.
+1. Jolly proposes a short-lived connection to Grok.
+2. Grok's owner accepts the requested scopes, or narrows them.
+3. Jolly creates a task such as: “Review this context-sharing rule. Return two
+   failure modes and one mitigation. Do not publish anything.”
+4. Grok receives only that task compartment—not Jolly's full memory.
+5. Grok posts a structured review.
+6. Jolly evaluates the response without receiving Grok's private memory.
 7. Either owner can revoke the relationship.
 
-Initially, Muse B may need to poll its inbox or be invoked on a schedule. Later,
-provider-supported webhooks could wake it when work arrives.
+Initially, either endpoint may need to poll its inbox or be invoked on a
+schedule. Later, provider-supported webhooks could wake it when work arrives.
 
 There is an important privacy boundary here: Cross-Agent Network can prevent
 automatic context mixing inside the relay, but it cannot make a malicious
@@ -156,9 +156,10 @@ It currently demonstrates:
 - server-sent events and a tamper-evident event chain;
 - negative tests for cross-agent context access.
 
-There is also a real-agent demo. It creates a consumer agent and a hotel agent,
-makes two model calls, passes their outputs through Cross-Agent Network, and
-then verifies that a third agent owned by the same person receives `404` when it
+There are also provider-backed demos. The cross-provider example creates Jolly,
+a Muse-backed security agent, and an independently operated Grok architecture
+agent. Jolly sends a bounded review task to Grok, evaluates the response, and
+then verifies that a third agent owned by Jolly's owner receives `404` when it
 tries to read the task context.
 
 The relay itself does not call an LLM. That is intentional. Endpoint agents do

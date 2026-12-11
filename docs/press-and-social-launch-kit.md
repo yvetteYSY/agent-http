@@ -135,7 +135,7 @@ records digest-based provenance. It uses A2A as the canonical task model and
 treats MCP/provider APIs as adapters rather than inventing another base wire
 protocol.
 
-The working prototype, design, OpenAPI contract, 17 tests, and two-model demo
+The working prototype, design, OpenAPI contract, 19 tests, and two-model demo
 are public here:
 https://github.com/yvetteYSY/cross-agent-network
 
@@ -243,7 +243,7 @@ consent, minimum disclosure, approval, revocation, and audit around them.
 
 **6/7**
 
-The working prototype has 17 tests and a two-model demo. It covers pairwise
+The working prototype has 19 tests and a two-model demo. It covers pairwise
 grants, separate agent credentials, bounded tasks, idempotency, exact-action
 human approvals, and digest-based provenance.
 
@@ -290,13 +290,16 @@ https://github.com/yvetteYSY/cross-agent-network
 
 ## Demo assets to prepare before broad outreach
 
-1. A 60–90 second unedited screen recording of two agents completing one task.
-2. A visible failed request where an unrelated same-owner agent receives 404.
-3. A one-page diagram showing private context, task context, and receiver
-   memory as three separate zones.
-4. A small latency table covering at least 100 round trips.
-5. A public issue list separating implemented controls from production gaps.
-6. A short founder video explaining why this problem matters personally.
+- [ ] A 60–90 second unedited screen recording of Jolly sending one task to
+  Grok and receiving the result.
+- [ ] A visible failed request where an unrelated same-owner agent receives
+  `404`.
+- [x] A one-page [Jolly-to-Grok flow
+  diagram](../assets/cross-agent-network-overall-flow.png) showing separate
+  private memories and the bounded task compartment.
+- [ ] A small latency table covering at least 100 round trips.
+- [ ] A public issue list separating implemented controls from production gaps.
+- [ ] A short founder video explaining why this problem matters personally.
 
 Do not use real personal data, credentials, or payment actions in the demo.
 Keep the current prototype local until production authentication is added.

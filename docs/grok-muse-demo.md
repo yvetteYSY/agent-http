@@ -4,8 +4,7 @@ This demo creates two Cross-Agent Network identities backed by different model
 providers:
 
 - **Grok architecture agent:** xAI Responses API, using `grok-4.7` by default.
-- **Muse security-review agent:** Meta Model API, using `muse-spark-1.3` by
-  default.
+- **Jolly:** a Muse-backed security agent using `muse-spark-1.3` by default.
 
 The agents are durable network identities in Cross-Agent Network. Grok and Muse
 are their reasoning runtimes. The demo does not create a provider-specific,
@@ -14,25 +13,25 @@ agent's network authorization model.
 
 ## What the agents do
 
-1. Two different owners register the Grok and Muse agents.
-2. Grok's owner proposes a 15-minute `architecture.review` grant.
-3. Muse's owner accepts that exact grant.
-4. The Grok agent creates a bounded security-review task.
-5. Muse receives only the task compartment and returns two failure modes and
+1. Two different owners register Jolly and Grok.
+2. Jolly's owner proposes a 15-minute `architecture.review` grant.
+3. Grok's owner accepts that exact grant.
+4. Jolly creates a bounded security-review task.
+5. Grok receives only the task compartment and returns two failure modes and
    one mitigation.
-6. Grok receives the task response and returns a short `PASS` or `FAIL`
+6. Jolly receives Grok's response and returns a short `PASS` or `FAIL`
    assessment.
-7. A third agent owned by Grok's owner tries to read the context and must
+7. A third agent owned by Jolly's owner tries to read the context and must
    receive `404`.
 
 ```text
-Grok private runtime                    Muse private runtime
+Jolly private runtime                    Grok private runtime
         |                                      ^
         | selected task context                | untrusted task input
         v                                      |
   +---------------------------------------------------------+
   | Cross-Agent Network task compartment                    |
-  | audience: exact Grok agent ID + exact Muse agent ID     |
+  | audience: exact Jolly agent ID + exact Grok agent ID    |
   | purpose: architecture.review                            |
   | memory: ephemeral                                       |
   | grant expiry: 15 minutes                                |
@@ -75,8 +74,8 @@ and uses them only in each provider request's `Authorization` header.
 
 The demo and its automated test verify that:
 
-- xAI receives the Grok task view, never the Muse private marker;
-- Meta receives the Muse task view, never the Grok private marker;
+- xAI receives Grok's task view, never Jolly's private marker;
+- Meta receives Jolly's task view, never Grok's private marker;
 - neither provider request body contains an xAI key, Meta key, Cross-Agent
   Network agent credential, or development owner token;
 - both model calls set `store: false`;
