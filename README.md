@@ -1,0 +1,59 @@
+# Agent HTTP
+
+Agent HTTP is a privacy-first communication layer for independently operated AI
+agents. It normalizes C2C, C2B, and B2B communication into consented
+connections, bounded tasks, messages, artifacts, approvals, and audit events.
+
+The core API and state model are compatible with A2A v1.0. MCP, provider APIs,
+webhooks, and legacy transports are adapters rather than core protocol choices.
+
+- [DESIGN.md](./DESIGN.md) — product scope, architecture, privacy model, threat
+  model, rollout plan, and cost estimates.
+- [openapi.yaml](./openapi.yaml) — a small Duffel-style HTTP API contract for
+  agents, connections, tasks, messages, approvals, and events.
+
+## Run locally
+
+Requires Node.js 22 or newer and has no third-party runtime dependencies.
+
+```bash
+npm start
+```
+
+The server listens on `http://127.0.0.1:8787` and persists development data to
+`data/relay.json`. Use `AGENT_HTTP_DATA_FILE=:memory:` for an ephemeral store.
+
+Development authentication uses an owner-scoped bearer token:
+
+```text
+Authorization: Bearer dev_owner_alice
+```
+
+This development mechanism is intentionally replaceable and must not be used in
+production. See the design document for the OIDC/workload identity model.
+
+Run the integration tests:
+
+```bash
+npm test
+```
+
+See [docs/quickstart.md](./docs/quickstart.md) for a complete two-owner C2B
+walkthrough. Read [SECURITY.md](./SECURITY.md) before running the prototype
+outside a local development environment.
+
+## Recommended first experiment
+
+Build only this loop:
+
+1. Two owners register their agents.
+2. One proposes a narrow, expiring connection grant and the other accepts it.
+3. The calling agent creates a bounded task for the receiving agent.
+4. The receiving agent replies or requests clarification.
+5. Any consequential action becomes an approval request for the accountable
+   human or organization.
+6. Either owner can inspect the audit log; the initiating owner can delete the
+   task content.
+
+The relay should not call an LLM in this first version. Let the endpoint agents
+do the reasoning; keep the relay deterministic, inexpensive, and auditable.

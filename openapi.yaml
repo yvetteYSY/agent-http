@@ -1,0 +1,650 @@
+openapi: 3.1.0
+info:
+  title: Agent Relay API
+  version: 0.1.0
+  description: >-
+    A privacy-first convenience API for connecting agents and exchanging bounded
+    tasks. The canonical task model maps to A2A v1.0.
+servers:
+  - url: https://api.example.com
+security:
+  - bearerAuth: []
+paths:
+  /.well-known/agent-card.json:
+    get:
+      operationId: getAgentCard
+      security: []
+      responses:
+        '200':
+          description: Agent Card-shaped discovery document declaring the Agent HTTP custom binding.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/agents:
+    post:
+      operationId: createAgent
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreate'
+      responses:
+        '201':
+          description: Agent registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/agents/{agent_id}:
+    get:
+      operationId: getAgent
+      parameters:
+        - in: path
+          name: agent_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: An owned agent or the public view of a paired agent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/connections:
+    get:
+      operationId: listConnections
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Connections visible to the caller.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Connection'
+                  next_cursor:
+                    type: [string, 'null']
+    post:
+      operationId: createConnection
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionCreate'
+      responses:
+        '201':
+          description: Pending connection created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+  /v1/connections/{connection_id}/accept:
+    post:
+      operationId: acceptConnection
+      parameters:
+        - $ref: '#/components/parameters/ConnectionId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grant]
+              properties:
+                grant:
+                  $ref: '#/components/schemas/Grant'
+      responses:
+        '200':
+          description: Connection accepted with the mutually allowed grant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+  /v1/connections/{connection_id}/revoke:
+    post:
+      operationId: revokeConnection
+      parameters:
+        - $ref: '#/components/parameters/ConnectionId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Connection revoked and credentials rotated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connection'
+  /v1/tasks:
+    get:
+      operationId: listTasks
+      parameters:
+        - in: query
+          name: connection_id
+          schema:
+            type: string
+        - in: query
+          name: state
+          schema:
+            $ref: '#/components/schemas/TaskState'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Tasks visible to the caller.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+                  next_cursor:
+                    type: [string, 'null']
+    post:
+      operationId: createTask
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '202':
+          description: Task accepted for delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/tasks/{task_id}:
+    get:
+      operationId: getTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Current task representation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateTaskState
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              properties:
+                state:
+                  $ref: '#/components/schemas/TaskState'
+      responses:
+        '200':
+          description: Updated task state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '204':
+          description: Content deleted; a replay-prevention tombstone may remain.
+  /v1/tasks/{task_id}/messages:
+    get:
+      operationId: listTaskMessages
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - in: query
+          name: after_sequence
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        '200':
+          description: Ordered task messages.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+    post:
+      operationId: createTaskMessage
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreate'
+      responses:
+        '202':
+          description: Message accepted for delivery.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /v1/tasks/{task_id}/events:
+    get:
+      operationId: streamTaskEvents
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - in: header
+          name: Last-Event-ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Server-sent task event stream.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /v1/tasks/{task_id}/approvals:
+    post:
+      operationId: createApproval
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalCreate'
+      responses:
+        '201':
+          description: Approval requested from the owner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+  /v1/approvals/{approval_id}/decision:
+    post:
+      operationId: decideApproval
+      description: Human-owner endpoint; agent credentials cannot call it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: approval_id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, action_digest]
+              properties:
+                decision:
+                  type: string
+                  enum: [approved, denied]
+                action_digest:
+                  type: string
+                  description: Digest of the exact action shown to the human.
+      responses:
+        '200':
+          description: Final approval decision.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >-
+        The prototype accepts development tokens such as dev_owner_alice.
+        Production replaces this with OIDC and workload identity.
+  parameters:
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+    Cursor:
+      in: query
+      name: cursor
+      schema:
+        type: string
+    ConnectionId:
+      in: path
+      name: connection_id
+      required: true
+      schema:
+        type: string
+    TaskId:
+      in: path
+      name: task_id
+      required: true
+      schema:
+        type: string
+  responses:
+    Forbidden:
+      description: The active connection grant does not permit the operation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Resource state or idempotency conflict.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource not found or not visible to the caller.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    AgentCreate:
+      type: object
+      required: [name, provider]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        provider:
+          type: string
+          enum: [a2a, mcp, custom, email, provider]
+        agent_card_url:
+          type: [string, 'null']
+          format: uri
+        public_key:
+          type: [string, 'null']
+          description: Public signing or sealed-mode key; never a private key.
+    Agent:
+      allOf:
+        - $ref: '#/components/schemas/AgentCreate'
+        - type: object
+          required: [id, created_at]
+          properties:
+            id:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+    Grant:
+      type: object
+      required: [scopes, expires_at]
+      properties:
+        scopes:
+          type: array
+          items:
+            type: string
+          maxItems: 20
+        allowed_skills:
+          type: array
+          items:
+            type: string
+        denied_data:
+          type: array
+          items:
+            type: string
+        max_tasks_per_hour:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        max_artifact_bytes:
+          type: integer
+          minimum: 0
+        human_approval:
+          type: array
+          items:
+            type: string
+        expires_at:
+          type: string
+          format: date-time
+    ConnectionCreate:
+      type: object
+      required: [from_agent_id, to_agent_id, proposed_grant, privacy_mode]
+      properties:
+        from_agent_id:
+          type: string
+        to_agent_id:
+          type: string
+        proposed_grant:
+          $ref: '#/components/schemas/Grant'
+        privacy_mode:
+          type: string
+          enum: [managed, sealed, self_hosted]
+    Connection:
+      allOf:
+        - $ref: '#/components/schemas/ConnectionCreate'
+        - type: object
+          required: [id, state, created_at]
+          properties:
+            id:
+              type: string
+            state:
+              type: string
+              enum: [pending, active, expired, revoked]
+            effective_grant:
+              oneOf:
+                - $ref: '#/components/schemas/Grant'
+                - type: 'null'
+            created_at:
+              type: string
+              format: date-time
+    Budget:
+      type: object
+      properties:
+        max_messages:
+          type: integer
+          minimum: 1
+        max_hops:
+          type: integer
+          minimum: 1
+        max_elapsed_seconds:
+          type: integer
+          minimum: 1
+        max_artifact_bytes:
+          type: integer
+          minimum: 0
+    TaskCreate:
+      type: object
+      required: [connection_id, assignee_agent_id, objective]
+      properties:
+        connection_id:
+          type: string
+        assignee_agent_id:
+          type: string
+        objective:
+          type: string
+          maxLength: 20000
+        deadline:
+          type: [string, 'null']
+          format: date-time
+        budget:
+          $ref: '#/components/schemas/Budget'
+        sensitivity:
+          $ref: '#/components/schemas/Sensitivity'
+    TaskState:
+      type: string
+      enum:
+        - submitted
+        - working
+        - input_required
+        - approval_required
+        - completed
+        - failed
+        - canceled
+        - expired
+    Task:
+      allOf:
+        - $ref: '#/components/schemas/TaskCreate'
+        - type: object
+          required: [id, sender_agent_id, state, created_at, updated_at]
+          properties:
+            id:
+              type: string
+            sender_agent_id:
+              type: string
+            state:
+              $ref: '#/components/schemas/TaskState'
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+    Sensitivity:
+      type: string
+      enum: [public, internal, confidential, restricted]
+    ContentPart:
+      oneOf:
+        - type: object
+          required: [text]
+          properties:
+            text:
+              type: string
+              maxLength: 100000
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: object
+              additionalProperties: true
+        - type: object
+          required: [artifact_id]
+          properties:
+            artifact_id:
+              type: string
+    MessageCreate:
+      type: object
+      required: [parts, sensitivity]
+      properties:
+        parts:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ContentPart'
+        sensitivity:
+          $ref: '#/components/schemas/Sensitivity'
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+    Message:
+      allOf:
+        - $ref: '#/components/schemas/MessageCreate'
+        - type: object
+          required: [id, task_id, sender_agent_id, sequence, created_at]
+          properties:
+            id:
+              type: string
+            task_id:
+              type: string
+            sender_agent_id:
+              type: string
+            sequence:
+              type: integer
+              minimum: 1
+            created_at:
+              type: string
+              format: date-time
+    ApprovalCreate:
+      type: object
+      required: [action_type, action, action_digest, risk, expires_at]
+      properties:
+        action_type:
+          type: string
+        action:
+          type: object
+          additionalProperties: true
+        action_digest:
+          type: string
+        risk:
+          type: string
+          enum: [low, medium, high]
+        expires_at:
+          type: string
+          format: date-time
+    Approval:
+      allOf:
+        - $ref: '#/components/schemas/ApprovalCreate'
+        - type: object
+          required: [id, task_id, state, created_at]
+          properties:
+            id:
+              type: string
+            task_id:
+              type: string
+            state:
+              type: string
+              enum: [pending, approved, denied, expired, consumed]
+            created_at:
+              type: string
+              format: date-time
+    Problem:
+      type: object
+      required: [type, title, status, correlation_id]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        retryable:
+          type: boolean
+        correlation_id:
+          type: string

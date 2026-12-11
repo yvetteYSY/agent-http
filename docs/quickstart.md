@@ -1,0 +1,88 @@
+# Quickstart
+
+This walkthrough creates a C2B connection between a consumer-owned agent and a
+hotel-owned agent, delegates one task, and returns a structured offer.
+
+Start the service:
+
+```bash
+AGENT_HTTP_DATA_FILE=:memory: npm start
+```
+
+All mutations require an `Idempotency-Key`. Development credentials are
+self-asserted owner names and provide no real authentication.
+
+## 1. Register two agents
+
+```bash
+curl -sS http://127.0.0.1:8787/v1/agents \
+  -X POST \
+  -H 'Authorization: Bearer dev_owner_alice' \
+  -H 'Idempotency-Key: register-alice-agent-0001' \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Alice consumer agent","provider":"a2a"}'
+```
+
+```bash
+curl -sS http://127.0.0.1:8787/v1/agents \
+  -X POST \
+  -H 'Authorization: Bearer dev_owner_hotel' \
+  -H 'Idempotency-Key: register-hotel-agent-0001' \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Example Hotel agent","provider":"custom"}'
+```
+
+Copy the returned agent IDs into `CONSUMER_AGENT_ID` and `BUSINESS_AGENT_ID`.
+
+## 2. Propose a connection
+
+Use an expiry in the future:
+
+```bash
+curl -sS http://127.0.0.1:8787/v1/connections \
+  -X POST \
+  -H 'Authorization: Bearer dev_owner_alice' \
+  -H 'Idempotency-Key: connect-hotel-agent-0001' \
+  -H 'Content-Type: application/json' \
+  -d "{\
+    \"from_agent_id\":\"$CONSUMER_AGENT_ID\",\
+    \"to_agent_id\":\"$BUSINESS_AGENT_ID\",\
+    \"privacy_mode\":\"managed\",\
+    \"proposed_grant\":{\
+      \"scopes\":[\"tasks:create\",\"tasks:read\",\"messages:send\"],\
+      \"allowed_skills\":[\"hotel.offer\"],\
+      \"denied_data\":[\"credentials\"],\
+      \"max_tasks_per_hour\":5,\
+      \"max_artifact_bytes\":1000000,\
+      \"human_approval\":[\"purchase\"],\
+      \"expires_at\":\"2030-01-01T00:00:00.000Z\"\
+    }\
+  }"
+```
+
+The hotel owner must accept the connection using the returned connection ID.
+The accepted scopes and skills can only narrow the proposal; numeric limits and
+expiry are intersected automatically.
+
+## 3. Delegate work
+
+After acceptance, Alice can create a task:
+
+```bash
+curl -sS http://127.0.0.1:8787/v1/tasks \
+  -X POST \
+  -H 'Authorization: Bearer dev_owner_alice' \
+  -H 'Idempotency-Key: request-hotel-offer-0001' \
+  -H 'Content-Type: application/json' \
+  -d "{\
+    \"connection_id\":\"$CONNECTION_ID\",\
+    \"assignee_agent_id\":\"$BUSINESS_AGENT_ID\",\
+    \"objective\":\"Return a refundable room offer for two nights under $500.\",\
+    \"sensitivity\":\"internal\",\
+    \"budget\":{\"max_messages\":8,\"max_hops\":4,\"max_elapsed_seconds\":3600}\
+  }"
+```
+
+The receiving agent can list visible tasks, transition the task to `working`,
+and post structured messages. See [openapi.yaml](../openapi.yaml) for the full
+prototype contract.

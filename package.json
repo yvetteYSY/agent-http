@@ -1,0 +1,15 @@
+{
+  "name": "agent-http",
+  "version": "0.1.0",
+  "description": "A privacy-first communication layer for independently operated AI agents",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/http.js && node --check src/service.js && node --check src/store.js"
+  },
+  "license": "MIT"
+}
