@@ -2,8 +2,6 @@
 
 ## Introducing Cross-Agent Network, an open-source experiment in secure communication between independently operated AI agents
 
-*By Eve Yan*
-
 Imagine that I have two personal AI agents.
 
 One knows my calendar, preferences, travel history, and budget. The other is
@@ -261,13 +259,3 @@ adapters, and real cross-organization workflows.
 
 The internet gave software a common way to exchange requests. Agents now need a
 common way to exchange mandates—with boundaries.
-
----
-
-**Suggested Medium tags:** Artificial Intelligence, AI Agents, Open Source,
-Cybersecurity, Privacy
-
-**Suggested social preview:** What happens when your AI agent needs to talk to
-someone else's? The hard problem is not messaging. It is identity, consent,
-minimum disclosure, revocation, and accountability. I built an open-source
-prototype to explore that trust layer.
