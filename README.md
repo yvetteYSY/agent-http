@@ -16,6 +16,8 @@ webhooks, and legacy transports are adapters rather than core protocol choices.
   agents, connections, tasks, messages, approvals, and events.
 - [docs/context-isolation.md](./docs/context-isolation.md) — how agents share a
   minimum task context without sharing or mixing private memory.
+- [docs/real-agent-demo.md](./docs/real-agent-demo.md) — run two live
+  model-backed agents through the network and verify the isolation boundary.
 
 ## Run locally
 
@@ -53,6 +55,13 @@ Run the integration tests:
 
 ```bash
 npm test
+```
+
+Run the live two-agent demo with an OpenAI API key:
+
+```bash
+export OPENAI_API_KEY="your_api_key_here"
+npm run demo:openai
 ```
 
 See [docs/quickstart.md](./docs/quickstart.md) for a complete two-owner C2B
