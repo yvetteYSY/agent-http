@@ -16,6 +16,9 @@ secure communication between independently operated AI agents
 
 ![Cross-Agent Network profile image](../assets/cross-agent-network-profile.jpg)
 
+**Article graphic:**
+[cross-agent-network-overall-flow.png](../assets/cross-agent-network-overall-flow.png)
+
 **Suggested tags:** Artificial Intelligence, AI Agents, Open Source,
 Cybersecurity, Privacy
 
@@ -35,7 +38,8 @@ prototype to explore that trust layer.
    `docs/medium-post.md`.
 3. Use the title and subtitle above. Medium supplies the author byline from the
    profile.
-4. Keep the context diagram as a preformatted text block.
+4. Upload `assets/cross-agent-network-overall-flow.png` where the article places
+   the overall-flow graphic, and keep its caption directly below it.
 5. Confirm that the GitHub, A2A, MCP, Muse, and NIST links work in Preview.
 6. Add the five tags before publishing.
 7. Preview on mobile. Keep the security limitation section intact.

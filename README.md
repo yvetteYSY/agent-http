@@ -10,6 +10,10 @@ audit events.
 The core API and state model are compatible with A2A v1.0. MCP, provider APIs,
 webhooks, and legacy transports are adapters rather than core protocol choices.
 
+![Cross-Agent Network overall flow: private memories remain separate while an
+expiring, consented task context passes through the trust
+layer.](./assets/cross-agent-network-overall-flow.png)
+
 - [DESIGN.md](./DESIGN.md) — product scope, architecture, privacy model, threat
   model, rollout plan, and cost estimates.
 - [openapi.yaml](./openapi.yaml) — a small Duffel-style HTTP API contract for

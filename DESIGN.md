@@ -117,6 +117,13 @@ A2A mapping:
 
 ## 5. Architecture
 
+![Cross-Agent Network overall flow: private agent memories remain separate
+while a bounded task context passes through the trust
+layer.](./assets/cross-agent-network-overall-flow.png)
+
+The diagram shows the end-to-end trust flow. The deployment components behind
+that flow are:
+
 ```text
  Calling agent           Relay control plane          Receiving agent
     |                         |                              |

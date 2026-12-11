@@ -70,21 +70,10 @@ shared memory.
 Instead, Cross-Agent Network creates a small, temporary context compartment for
 each task.
 
-```text
-Agent A private memory                 Agent B private memory
-        |                                      ^
-        | minimum necessary disclosure         | untrusted task input
-        v                                      |
-  +---------------------------------------------------------+
-  | Task context                                            |
-  | audience: [Agent A, Agent B]                            |
-  | purpose: hotel.quote                                    |
-  | memory: ephemeral                                       |
-  | onward sharing: prohibited                              |
-  | expiry: 15 minutes                                      |
-  | sources: objective + messages with provenance digests  |
-  +---------------------------------------------------------+
-```
+![Cross-Agent Network overall flow: private agent memories remain separate while a consented, expiring task context passes through the trust layer.](../assets/cross-agent-network-overall-flow.png)
+
+*Cross-Agent Network carries the smallest useful task context through an
+explicit trust layer. It does not merge either agent's private memory.*
 
 There are three different zones:
 
