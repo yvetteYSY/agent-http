@@ -36,10 +36,11 @@ same policy:
 ### Implementation checkpoint
 
 The first runnable prototype implements the Agent HTTP convenience binding:
-cross-owner agent registration, pairwise grants, task and message exchange,
-exact-action approvals, revocation, idempotency, JSON persistence, SSE events,
-and a tamper-evident event chain. It intentionally uses self-asserted
-development owner tokens and is not deployable as a trusted public service.
+cross-owner agent registration, pairwise grants, agent-scoped hashed
+credentials, task-isolated context, task and message exchange, exact-action
+approvals, revocation, idempotency, JSON persistence, SSE events, and a
+tamper-evident event chain. Owner identity is still self-asserted in development
+and the service is not deployable as a trusted public service.
 
 Native A2A v1.0 operations, production OIDC/workload identity, durable database
 and queue adapters, artifact storage, webhook delivery, sealed encryption, and
@@ -97,6 +98,7 @@ until identity, abuse handling, and consent are proven.
 | `connection` | Pairwise relationship and consent | two agents, grants, expiry, privacy mode, state |
 | `task` | A bounded unit of delegated work | sender, assignee, objective, state, deadline, budget |
 | `message` | Instruction, clarification, or status | task, sender, content parts, sensitivity, TTL |
+| `context manifest` | Immutable boundary and provenance index for one task | audience, purpose, expiry, memory policy, source digests |
 | `artifact` | The result of work | task, media type, digest, size, encrypted object reference |
 | `approval` | Human decision on a proposed action | exact action, risk, expiry, single-use decision token |
 | `event` | Append-only operational/audit fact | actor, resource, action, time, integrity hash |
@@ -110,6 +112,8 @@ A2A mapping:
 - Relay `event` -> task status/artifact events plus relay-specific audit events.
 - Relay `connection` and `approval` are product-level policy resources, not
   replacements for A2A objects.
+- Relay `context manifest` is a security envelope over A2A task/message content,
+  not a shared-memory protocol.
 
 ## 5. Architecture
 
@@ -211,7 +215,38 @@ their platforms expose an opaque encryption boundary or direct A2A endpoint.
   replay and demonstrate deletion.
 - Aggregate telemetry is content-free.
 
-## 7. Consent and authorization
+## 7. Context isolation
+
+The unit of shared context is one task, never an owner, connection, agent
+account, vector store, or global conversation. A task context has:
+
+- a random context ID;
+- an exact audience of the sender and assignee agent IDs;
+- a purpose string and expiry bounded by the grant, deadline, and task budget;
+- `ephemeral` memory by default, or `review_required` when a receiver may propose
+  durable storage;
+- `onward_sharing: prohibited` by default;
+- sensitivity and declared data labels on every source;
+- content digests and source-agent provenance without content duplication.
+
+Owner credentials operate the control plane. Rotatable, hashed agent credentials
+operate the data plane. Authorization checks exact agent membership for every
+task, message, context, approval request, and event request, so two agents owned
+by the same person do not inherit one another's context.
+
+The relay never fetches an agent's private memory. The sender selects a minimum
+disclosure and creates a task or message. The receiver treats that content as
+foreign, untrusted input in an isolated buffer. It must independently authorize
+tool calls, and it must not promote input into durable memory unless its local
+policy permits the promotion. See `docs/context-isolation.md` for the data flow,
+adapter rules, guarantees, and limitations.
+
+Protocol controls cannot stop an intended plaintext receiver from copying data.
+They provide least privilege, provenance, detection, and enforceable relay
+boundaries. High-assurance use also needs a trusted endpoint, DLP, signed
+provenance, retention enforcement, and possibly confidential computing.
+
+## 8. Consent and authorization
 
 A connection is denied by default and becomes usable only after the owner has
 approved both endpoint identities and a grant such as:
@@ -237,7 +272,7 @@ Rules:
   expiry, and task. Changing any field invalidates it.
 - Revocation stops new delivery immediately and rotates connection secrets.
 
-## 8. Reliability and speed
+## 9. Reliability and speed
 
 - Return an accepted task ID quickly; perform agent work asynchronously.
 - Target API acknowledgement under 200 ms p95 in-region and queued delivery
@@ -254,7 +289,7 @@ agents may poll connectors on a schedule, so an adapter-mediated exchange
 can take minutes even if the relay takes milliseconds. Do not promise real-time
 delivery until both platforms provide push/direct integration.
 
-## 9. Threat model and required mitigations
+## 10. Threat model and required mitigations
 
 | Threat | Required control |
 | --- | --- |
@@ -268,12 +303,14 @@ delivery until both platforms provide push/direct integration.
 | Webhook forgery | Signature, timestamp, replay cache, key rotation, TLS |
 | Insider/service exposure | Tenant keys, short retention, audited break-glass access, sealed mode |
 | Denial-of-wallet | Per-connection quotas, hard spending caps, cheap deterministic relay |
+| Cross-agent context bleed | Agent-scoped credentials, exact task audiences, per-task namespaces, negative isolation tests |
+| Memory poisoning | Untrusted-source provenance, ephemeral default, reviewed memory promotion, no policy/content mixing |
 
 Have an external security review before cross-owner communication or financial
 actions. Red-team indirect prompt injection and authorization bypass, not only
 traditional API vulnerabilities.
 
-## 10. Developer API principles
+## 11. Developer API principles
 
 - Stable `/v1` resources with opaque IDs.
 - ISO 8601 UTC timestamps.
@@ -288,7 +325,7 @@ traditional API vulnerabilities.
 
 The initial convenience surface is in `openapi.yaml`.
 
-## 11. Rollout
+## 12. Rollout
 
 ### Phase 0 — one-week spike
 
@@ -320,7 +357,7 @@ about what each agent may share or do.
   inventory, and compliance evidence collection.
 - Usage billing only after quotas and denial-of-wallet controls work.
 
-## 12. Cost model
+## 13. Cost model
 
 These are planning ranges, not quotes. Labor location, compliance scope, and
 whether Meta/OpenAI provide partner APIs will move them materially.
@@ -358,7 +395,7 @@ data surface, and makes policy behavior less deterministic. If optional
 classification or redaction is added, meter it as a separate feature and offer
 a no-content-processing path.
 
-## 13. Business model hypotheses
+## 14. Business model hypotheses
 
 - Developer tier: free sandbox, then usage by active connection and retained GB.
 - Pro: $20–$50/month for several active agents, longer audit retention, and
@@ -372,7 +409,7 @@ is hard for users to predict. Meter expensive features separately: large
 artifacts, long retention, model inference, compliance export, and dedicated
 infrastructure.
 
-## 14. Questions the spike must answer
+## 15. Questions the spike must answer
 
 1. Which target agent platforms can receive push-triggered events, and which
    can only poll?

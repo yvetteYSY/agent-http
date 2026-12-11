@@ -6,13 +6,14 @@ import { digest, JsonStore, verifyEventChain } from '../src/store.js';
 
 let server;
 let baseUrl;
+let store;
 let requestNumber = 0;
 
 const token = (owner) => `Bearer dev_owner_${owner}`;
 
-async function api(owner, method, path, body, options = {}) {
+async function requestWithAuth(authorization, method, path, body, options = {}) {
   requestNumber += 1;
-  const headers = { authorization: token(owner) };
+  const headers = { authorization };
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (['POST', 'PATCH', 'DELETE'].includes(method)) {
     headers['idempotency-key'] = options.idempotencyKey ?? `test-request-${String(requestNumber).padStart(8, '0')}`;
@@ -26,8 +27,11 @@ async function api(owner, method, path, body, options = {}) {
   return { response, body: text ? JSON.parse(text) : null };
 }
 
+const api = (owner, method, path, body, options) => requestWithAuth(token(owner), method, path, body, options);
+const agentApi = (accessToken, method, path, body, options) => requestWithAuth(`Bearer ${accessToken}`, method, path, body, options);
+
 before(async () => {
-  const store = new JsonStore(':memory:');
+  store = new JsonStore(':memory:');
   const service = new RelayService(store);
   server = createHttpServer({ service, store });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -41,6 +45,8 @@ after(async () => {
 describe('Agent HTTP end-to-end flow', () => {
   let consumerAgent;
   let businessAgent;
+  let consumerAccessToken;
+  let businessAccessToken;
   let connection;
   let task;
 
@@ -48,7 +54,7 @@ describe('Agent HTTP end-to-end flow', () => {
     const response = await fetch(`${baseUrl}/.well-known/agent-card.json`);
     const card = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(card.supportedInterfaces[0].protocolVersion, '0.1');
+    assert.equal(card.supportedInterfaces[0].protocolVersion, '0.2');
     assert.match(card.supportedInterfaces[0].protocolBinding, /agent-http/);
   });
 
@@ -57,11 +63,17 @@ describe('Agent HTTP end-to-end flow', () => {
     assert.equal(result.response.status, 201);
     consumerAgent = result.body;
     assert.equal(consumerAgent.owner_id, 'owner_alice');
+    result = await api('alice', 'POST', `/v1/agents/${consumerAgent.id}/credential`);
+    assert.equal(result.response.status, 201);
+    consumerAccessToken = result.body.access_token;
 
     result = await api('hotel', 'POST', '/v1/agents', { name: 'Example Hotel Agent', provider: 'custom' });
     assert.equal(result.response.status, 201);
     businessAgent = result.body;
     assert.equal(businessAgent.owner_id, 'owner_hotel');
+    result = await api('hotel', 'POST', `/v1/agents/${businessAgent.id}/credential`);
+    assert.equal(result.response.status, 201);
+    businessAccessToken = result.body.access_token;
   });
 
   test('requires the receiving owner to accept a bounded grant', async () => {
@@ -94,42 +106,90 @@ describe('Agent HTTP end-to-end flow', () => {
   });
 
   test('creates a task and exchanges bounded messages', async () => {
-    let result = await api('alice', 'POST', '/v1/tasks', {
+    let result = await agentApi(consumerAccessToken, 'POST', '/v1/tasks', {
       connection_id: connection.id,
       assignee_agent_id: businessAgent.id,
       objective: 'Return a refundable room offer for two nights under $500.',
       sensitivity: 'internal',
+      data_labels: ['travel_preferences'],
+      context: { purpose: 'hotel.quote', memory: 'ephemeral' },
       budget: { max_messages: 8, max_hops: 4, max_elapsed_seconds: 3600 },
     });
     assert.equal(result.response.status, 202);
     task = result.body;
     assert.equal(task.state, 'submitted');
+    assert.equal(task.context.isolation, 'task');
+    assert.deepEqual(task.context.audience_agent_ids, [consumerAgent.id, businessAgent.id]);
+    assert.equal(task.context.onward_sharing, 'prohibited');
 
-    result = await api('hotel', 'PATCH', `/v1/tasks/${task.id}`, { state: 'working' });
+    result = await agentApi(businessAccessToken, 'PATCH', `/v1/tasks/${task.id}`, { state: 'working' });
     assert.equal(result.response.status, 200);
 
-    result = await api('hotel', 'POST', `/v1/tasks/${task.id}/messages`, {
+    result = await agentApi(businessAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, {
       sender_agent_id: businessAgent.id,
       parts: [{ data: { offer_id: 'offer_123', total: 460, currency: 'USD', refundable: true } }],
       sensitivity: 'internal',
+      data_labels: ['commercial_offer'],
     });
     assert.equal(result.response.status, 202);
     assert.equal(result.body.sequence, 1);
+    assert.equal(result.body.context_id, task.context.id);
 
-    result = await api('alice', 'GET', `/v1/tasks/${task.id}/messages`);
+    result = await agentApi(consumerAccessToken, 'GET', `/v1/tasks/${task.id}/messages`);
     assert.equal(result.response.status, 200);
     assert.equal(result.body.data[0].parts[0].data.offer_id, 'offer_123');
   });
 
   test('conceals task existence from unrelated owners', async () => {
-    const result = await api('mallory', 'GET', `/v1/tasks/${task.id}`);
+    const malloryAgent = (await api('mallory', 'POST', '/v1/agents', {
+      name: 'Mallory Agent', provider: 'custom',
+    })).body;
+    const malloryCredential = await api('mallory', 'POST', `/v1/agents/${malloryAgent.id}/credential`);
+    const result = await agentApi(malloryCredential.body.access_token, 'GET', `/v1/tasks/${task.id}`);
     assert.equal(result.response.status, 404);
+  });
+
+  test('does not mix context between agents owned by the same person', async () => {
+    const otherAgent = (await api('alice', 'POST', '/v1/agents', {
+      name: 'Alice Unrelated Agent', provider: 'custom',
+    })).body;
+    const otherCredential = await api('alice', 'POST', `/v1/agents/${otherAgent.id}/credential`);
+    const result = await agentApi(otherCredential.body.access_token, 'GET', `/v1/tasks/${task.id}/context`);
+    assert.equal(result.response.status, 404);
+  });
+
+  test('exposes provenance without duplicating content in the context manifest', async () => {
+    const result = await agentApi(consumerAccessToken, 'GET', `/v1/tasks/${task.id}/context`);
+    assert.equal(result.response.status, 200);
+    assert.equal(result.body.id, task.context.id);
+    assert.equal(result.body.sources.length, 2);
+    assert.equal(result.body.sources[0].type, 'task.objective');
+    assert.equal(result.body.sources[1].type, 'message');
+    assert.equal('parts' in result.body.sources[1], false);
+    assert.match(result.body.sources[1].content_digest, /^[a-f0-9]{64}$/);
+  });
+
+  test('enforces declared data boundaries and rejects credentials in content', async () => {
+    let result = await agentApi(consumerAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, {
+      parts: [{ text: 'Use the attached credential.' }],
+      sensitivity: 'restricted',
+      data_labels: ['credentials'],
+    });
+    assert.equal(result.response.status, 403);
+
+    result = await agentApi(consumerAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, {
+      parts: [{ text: 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456' }],
+      sensitivity: 'restricted',
+      data_labels: [],
+    });
+    assert.equal(result.response.status, 400);
+    assert.match(result.body.type, /credential_in_content/);
   });
 
   test('binds human approval to the exact proposed action', async () => {
     const action = { type: 'hotel.purchase', offer_id: 'offer_123', total: 460, currency: 'USD' };
     const actionDigest = digest(action);
-    let result = await api('hotel', 'POST', `/v1/tasks/${task.id}/approvals`, {
+    let result = await agentApi(businessAccessToken, 'POST', `/v1/tasks/${task.id}/approvals`, {
       action_type: 'hotel.purchase',
       action,
       action_digest: actionDigest,
@@ -153,7 +213,7 @@ describe('Agent HTTP end-to-end flow', () => {
 
   test('maintains a verifiable event hash chain', async () => {
     const response = await fetch(`${baseUrl}/v1/tasks/${task.id}/events`, {
-      headers: { authorization: token('alice') },
+      headers: { authorization: `Bearer ${consumerAccessToken}` },
     });
     const text = await response.text();
     const events = text.split('\n')
@@ -167,18 +227,30 @@ describe('Agent HTTP end-to-end flow', () => {
     assert.equal(verifyEventChain(events), true);
   });
 
-  test('replays an idempotent mutation without duplicating it', async () => {
+  test('reserves idempotency keys atomically without duplicating concurrent writes', async () => {
     const body = {
       sender_agent_id: businessAgent.id,
       parts: [{ text: 'Your approved offer is ready for fulfillment.' }],
       sensitivity: 'internal',
     };
     const key = 'stable-idempotency-key-0001';
-    const first = await api('hotel', 'POST', `/v1/tasks/${task.id}/messages`, body, { idempotencyKey: key });
-    const second = await api('hotel', 'POST', `/v1/tasks/${task.id}/messages`, body, { idempotencyKey: key });
-    assert.equal(first.response.status, 202);
-    assert.equal(first.body.id, second.body.id);
-    assert.equal(second.response.headers.get('idempotency-replayed'), 'true');
+    const before = await agentApi(businessAccessToken, 'GET', `/v1/tasks/${task.id}/messages`);
+    const [first, second] = await Promise.all([
+      agentApi(businessAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, body, { idempotencyKey: key }),
+      agentApi(businessAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, body, { idempotencyKey: key }),
+    ]);
+    assert.ok([202, 409].includes(first.response.status));
+    assert.ok([202, 409].includes(second.response.status));
+    assert.ok([first, second].some((result) => result.response.status === 202));
+
+    const replay = await agentApi(businessAccessToken, 'POST', `/v1/tasks/${task.id}/messages`, body, { idempotencyKey: key });
+    assert.equal(replay.response.status, 202);
+    assert.equal(replay.response.headers.get('idempotency-replayed'), 'true');
+    const successful = [first, second].find((result) => result.response.status === 202);
+    assert.equal(replay.body.id, successful.body.id);
+
+    const after = await agentApi(businessAccessToken, 'GET', `/v1/tasks/${task.id}/messages`);
+    assert.equal(after.body.data.length, before.body.data.length + 1);
   });
 
   test('revocation prevents new work', async () => {
@@ -186,7 +258,7 @@ describe('Agent HTTP end-to-end flow', () => {
     assert.equal(result.response.status, 200);
     assert.equal(result.body.state, 'revoked');
 
-    result = await api('alice', 'POST', '/v1/tasks', {
+    result = await agentApi(consumerAccessToken, 'POST', '/v1/tasks', {
       connection_id: connection.id,
       assignee_agent_id: businessAgent.id,
       objective: 'This must not be accepted.',
@@ -211,6 +283,24 @@ describe('isolation and request safety', () => {
     assert.equal(response.status, 400);
     const body = await response.json();
     assert.match(body.type, /invalid_idempotency_key/);
+  });
+
+  test('stores only hashed agent credentials and revokes the old token on rotation', async () => {
+    const agent = (await api('rotator', 'POST', '/v1/agents', {
+      name: 'Rotating Agent', provider: 'custom',
+    })).body;
+    const first = await api('rotator', 'POST', `/v1/agents/${agent.id}/credential`);
+    const second = await api('rotator', 'POST', `/v1/agents/${agent.id}/credential`);
+
+    let result = await agentApi(first.body.access_token, 'GET', '/v1/tasks');
+    assert.equal(result.response.status, 401);
+    result = await agentApi(second.body.access_token, 'GET', '/v1/tasks');
+    assert.equal(result.response.status, 200);
+    assert.deepEqual(result.body.data, []);
+
+    const persisted = await store.read((state) => JSON.stringify(state.agent_credentials));
+    assert.equal(persisted.includes(first.body.access_token), false);
+    assert.equal(persisted.includes(second.body.access_token), false);
   });
 
   test('prevents a receiver from widening proposed authority', async () => {

@@ -1,6 +1,6 @@
 {
   "name": "agent-http",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A privacy-first communication layer for independently operated AI agents",
   "type": "module",
   "private": true,

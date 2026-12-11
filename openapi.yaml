@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Agent Relay API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
     A privacy-first convenience API for connecting agents and exchanging bounded
     tasks. The canonical task model maps to A2A v1.0.
 servers:
   - url: https://api.example.com
 security:
-  - bearerAuth: []
+  - ownerBearer: []
+  - agentBearer: []
 paths:
   /.well-known/agent-card.json:
     get:
@@ -25,6 +26,8 @@ paths:
   /v1/agents:
     post:
       operationId: createAgent
+      security:
+        - ownerBearer: []
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -45,6 +48,8 @@ paths:
   /v1/agents/{agent_id}:
     get:
       operationId: getAgent
+      security:
+        - ownerBearer: []
       parameters:
         - in: path
           name: agent_id
@@ -60,9 +65,34 @@ paths:
                 $ref: '#/components/schemas/Agent'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/agents/{agent_id}/credential:
+    post:
+      operationId: rotateAgentCredential
+      description: >-
+        Rotates the agent data-plane credential. The previous credential is
+        revoked and the new bearer token is returned once; only its digest is
+        stored. This endpoint intentionally does not use idempotency storage so
+        plaintext credentials are never persisted in replay records.
+      security:
+        - ownerBearer: []
+      parameters:
+        - in: path
+          name: agent_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: New one-time credential response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCredential'
   /v1/connections:
     get:
       operationId: listConnections
+      security:
+        - ownerBearer: []
       parameters:
         - $ref: '#/components/parameters/Cursor'
       responses:
@@ -82,6 +112,8 @@ paths:
                     type: [string, 'null']
     post:
       operationId: createConnection
+      security:
+        - ownerBearer: []
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -100,6 +132,8 @@ paths:
   /v1/connections/{connection_id}/accept:
     post:
       operationId: acceptConnection
+      security:
+        - ownerBearer: []
       parameters:
         - $ref: '#/components/parameters/ConnectionId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -123,6 +157,8 @@ paths:
   /v1/connections/{connection_id}/revoke:
     post:
       operationId: revokeConnection
+      security:
+        - ownerBearer: []
       parameters:
         - $ref: '#/components/parameters/ConnectionId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -136,6 +172,9 @@ paths:
   /v1/tasks:
     get:
       operationId: listTasks
+      description: Lists only tasks where the authenticated agent is an exact participant.
+      security:
+        - agentBearer: []
       parameters:
         - in: query
           name: connection_id
@@ -163,6 +202,8 @@ paths:
                     type: [string, 'null']
     post:
       operationId: createTask
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -185,6 +226,8 @@ paths:
   /v1/tasks/{task_id}:
     get:
       operationId: getTask
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
       responses:
@@ -198,6 +241,8 @@ paths:
           $ref: '#/components/responses/NotFound'
     patch:
       operationId: updateTaskState
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -222,6 +267,8 @@ paths:
           $ref: '#/components/responses/Conflict'
     delete:
       operationId: deleteTask
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -231,6 +278,8 @@ paths:
   /v1/tasks/{task_id}/messages:
     get:
       operationId: listTaskMessages
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - in: query
@@ -253,6 +302,8 @@ paths:
                       $ref: '#/components/schemas/Message'
     post:
       operationId: createTaskMessage
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -269,9 +320,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Message'
+  /v1/tasks/{task_id}/context:
+    get:
+      operationId: getTaskContextManifest
+      description: >-
+        Returns the immutable task context boundary and source provenance. It
+        contains digests and labels but does not duplicate objective or message
+        content.
+      security:
+        - agentBearer: []
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Context boundary and provenance for an exact task participant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextManifest'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /v1/tasks/{task_id}/events:
     get:
       operationId: streamTaskEvents
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - in: header
@@ -288,6 +361,8 @@ paths:
   /v1/tasks/{task_id}/approvals:
     post:
       operationId: createApproval
+      security:
+        - agentBearer: []
       parameters:
         - $ref: '#/components/parameters/TaskId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -309,7 +384,7 @@ paths:
       operationId: decideApproval
       description: Human-owner endpoint; agent credentials cannot call it.
       security:
-        - bearerAuth: []
+        - ownerBearer: []
       parameters:
         - in: path
           name: approval_id
@@ -340,12 +415,20 @@ paths:
                 $ref: '#/components/schemas/Approval'
 components:
   securitySchemes:
-    bearerAuth:
+    ownerBearer:
       type: http
       scheme: bearer
       description: >-
-        The prototype accepts development tokens such as dev_owner_alice.
-        Production replaces this with OIDC and workload identity.
+        Control-plane owner credential. The prototype accepts self-asserted
+        development tokens such as dev_owner_alice. Production replaces this
+        with OIDC and human or organizational authorization.
+    agentBearer:
+      type: http
+      scheme: bearer
+      description: >-
+        Data-plane credential bound to one exact agent ID. Development aht_*
+        credentials are stored as SHA-256 digests and rotate destructively.
+        Production uses short-lived, audience-bound workload credentials.
   parameters:
     IdempotencyKey:
       in: header
@@ -419,6 +502,24 @@ components:
             created_at:
               type: string
               format: date-time
+    AgentCredential:
+      type: object
+      required: [credential_id, agent_id, access_token, token_type, created_at]
+      properties:
+        credential_id:
+          type: string
+        agent_id:
+          type: string
+        access_token:
+          type: string
+          writeOnly: true
+          description: Returned once. Do not log or persist in plaintext.
+        token_type:
+          type: string
+          const: Bearer
+        created_at:
+          type: string
+          format: date-time
     Grant:
       type: object
       required: [scopes, expires_at]
@@ -514,6 +615,52 @@ components:
           $ref: '#/components/schemas/Budget'
         sensitivity:
           $ref: '#/components/schemas/Sensitivity'
+        data_labels:
+          type: array
+          maxItems: 20
+          description: Declared semantic categories evaluated against the connection's denied_data list.
+          items:
+            type: string
+            maxLength: 100
+        context:
+          $ref: '#/components/schemas/ContextRequest'
+    ContextRequest:
+      type: object
+      properties:
+        purpose:
+          type: string
+          maxLength: 200
+          default: task.fulfillment
+        memory:
+          type: string
+          enum: [ephemeral, review_required]
+          default: ephemeral
+    ContextPolicy:
+      type: object
+      required: [id, isolation, audience_agent_ids, purpose, memory, onward_sharing, expires_at]
+      properties:
+        id:
+          type: string
+        isolation:
+          type: string
+          const: task
+        audience_agent_ids:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: string
+        purpose:
+          type: string
+        memory:
+          type: string
+          enum: [ephemeral, review_required]
+        onward_sharing:
+          type: string
+          const: prohibited
+        expires_at:
+          type: string
+          format: date-time
     TaskState:
       type: string
       enum:
@@ -529,7 +676,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/TaskCreate'
         - type: object
-          required: [id, sender_agent_id, state, created_at, updated_at]
+          required: [id, sender_agent_id, state, context, content_digest, data_labels, created_at, updated_at]
           properties:
             id:
               type: string
@@ -537,6 +684,15 @@ components:
               type: string
             state:
               $ref: '#/components/schemas/TaskState'
+            context:
+              $ref: '#/components/schemas/ContextPolicy'
+            content_digest:
+              type: string
+              pattern: '^[a-f0-9]{64}$'
+            data_labels:
+              type: array
+              items:
+                type: string
             created_at:
               type: string
               format: date-time
@@ -577,6 +733,12 @@ components:
             $ref: '#/components/schemas/ContentPart'
         sensitivity:
           $ref: '#/components/schemas/Sensitivity'
+        data_labels:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 100
         expires_at:
           type: [string, 'null']
           format: date-time
@@ -584,7 +746,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/MessageCreate'
         - type: object
-          required: [id, task_id, sender_agent_id, sequence, created_at]
+          required: [id, task_id, context_id, sender_agent_id, content_digest, data_labels, sequence, created_at]
           properties:
             id:
               type: string
@@ -592,12 +754,62 @@ components:
               type: string
             sender_agent_id:
               type: string
+            context_id:
+              type: string
+            content_digest:
+              type: string
+              pattern: '^[a-f0-9]{64}$'
+            data_labels:
+              type: array
+              items:
+                type: string
             sequence:
               type: integer
               minimum: 1
             created_at:
               type: string
               format: date-time
+    ContextSource:
+      type: object
+      required: [type, id, sender_agent_id, sensitivity, data_labels, content_digest, created_at]
+      properties:
+        type:
+          type: string
+          enum: [task.objective, message]
+        id:
+          type: string
+        sender_agent_id:
+          type: string
+        sensitivity:
+          $ref: '#/components/schemas/Sensitivity'
+        data_labels:
+          type: array
+          items:
+            type: string
+        content_digest:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+    ContextManifest:
+      allOf:
+        - $ref: '#/components/schemas/ContextPolicy'
+        - type: object
+          required: [task_id, state, sources]
+          properties:
+            task_id:
+              type: string
+            state:
+              type: string
+              enum: [active, expired]
+            sources:
+              type: array
+              items:
+                $ref: '#/components/schemas/ContextSource'
     ApprovalCreate:
       type: object
       required: [action_type, action, action_digest, risk, expires_at]

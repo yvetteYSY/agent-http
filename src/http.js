@@ -26,12 +26,31 @@ function matchRoute(routes, method, pathname) {
   return null;
 }
 
-function ownerFrom(request) {
+async function principalFrom(request, store) {
   const authorization = request.headers.authorization;
-  if (!authorization?.startsWith('Bearer dev_owner_')) throw unauthorized();
-  const ownerId = authorization.slice('Bearer dev_'.length);
-  if (!/^owner_[a-zA-Z0-9_-]{1,100}$/.test(ownerId)) throw unauthorized();
-  return ownerId;
+  if (authorization?.startsWith('Bearer dev_owner_')) {
+    const ownerId = authorization.slice('Bearer dev_'.length);
+    if (!/^owner_[a-zA-Z0-9_-]{1,100}$/.test(ownerId)) throw unauthorized();
+    return { type: 'owner', ownerId };
+  }
+  if (authorization?.startsWith('Bearer aht_')) {
+    const accessToken = authorization.slice('Bearer '.length);
+    if (!/^aht_[a-zA-Z0-9_-]{40,100}$/.test(accessToken)) throw unauthorized();
+    const credential = await store.read((state) => state.agent_credentials[digest(accessToken)]);
+    if (!credential || credential.revoked_at != null) throw unauthorized('The agent credential is invalid or revoked.');
+    return { type: 'agent', agentId: credential.agent_id };
+  }
+  throw unauthorized();
+}
+
+function ownerIdFrom(principal) {
+  if (principal?.type !== 'owner') throw unauthorized('An owner credential is required for this control-plane operation.');
+  return principal.ownerId;
+}
+
+function agentIdFrom(principal) {
+  if (principal?.type !== 'agent') throw unauthorized('An agent credential is required for this data-plane operation.');
+  return principal.agentId;
 }
 
 async function parseBody(request, maxBytes) {
@@ -89,7 +108,7 @@ function discoveryCard(origin) {
     supportedInterfaces: [{
       url: `${origin}/v1`,
       protocolBinding: 'https://agent-http.dev/bindings/rest/v1',
-      protocolVersion: '0.1',
+      protocolVersion: '0.2',
     }],
     capabilities: { streaming: true, pushNotifications: false, extendedAgentCard: false },
     defaultInputModes: ['application/json', 'text/plain'],
@@ -111,54 +130,70 @@ export function createHttpServer({ service, store, maxBodyBytes = 1_048_576 }) {
 
   add('GET', '/health', async () => ({ status: 200, body: { status: 'ok' } }), { public: true });
   add('GET', '/.well-known/agent-card.json', async ({ origin }) => ({ status: 200, body: discoveryCard(origin) }), { public: true });
-  add('POST', '/v1/agents', async ({ ownerId, body }) => ({ status: 201, body: await service.createAgent(ownerId, body) }));
-  add('GET', '/v1/agents/:agent_id', async ({ ownerId, params }) => ({ status: 200, body: await service.getAgent(ownerId, params.agent_id) }));
+  add('POST', '/v1/agents', async ({ principal, body }) => ({
+    status: 201, body: await service.createAgent(ownerIdFrom(principal), body),
+  }));
+  add('GET', '/v1/agents/:agent_id', async ({ principal, params }) => ({
+    status: 200, body: await service.getAgent(ownerIdFrom(principal), params.agent_id),
+  }));
+  add('POST', '/v1/agents/:agent_id/credential', async ({ principal, params }) => ({
+    status: 201, body: await service.rotateAgentCredential(ownerIdFrom(principal), params.agent_id),
+  }), { idempotency: false });
 
-  add('GET', '/v1/connections', async ({ ownerId }) => ({
-    status: 200, body: { data: await service.listConnections(ownerId), next_cursor: null },
+  add('GET', '/v1/connections', async ({ principal }) => ({
+    status: 200, body: { data: await service.listConnections(ownerIdFrom(principal)), next_cursor: null },
   }));
-  add('POST', '/v1/connections', async ({ ownerId, body }) => ({ status: 201, body: await service.createConnection(ownerId, body) }));
-  add('POST', '/v1/connections/:connection_id/accept', async ({ ownerId, params, body }) => ({
-    status: 200, body: await service.acceptConnection(ownerId, params.connection_id, body),
+  add('POST', '/v1/connections', async ({ principal, body }) => ({
+    status: 201, body: await service.createConnection(ownerIdFrom(principal), body),
   }));
-  add('POST', '/v1/connections/:connection_id/revoke', async ({ ownerId, params }) => ({
-    status: 200, body: await service.revokeConnection(ownerId, params.connection_id),
+  add('POST', '/v1/connections/:connection_id/accept', async ({ principal, params, body }) => ({
+    status: 200, body: await service.acceptConnection(ownerIdFrom(principal), params.connection_id, body),
+  }));
+  add('POST', '/v1/connections/:connection_id/revoke', async ({ principal, params }) => ({
+    status: 200, body: await service.revokeConnection(ownerIdFrom(principal), params.connection_id),
   }));
 
-  add('GET', '/v1/tasks', async ({ ownerId, url }) => ({
+  add('GET', '/v1/tasks', async ({ principal, url }) => ({
     status: 200,
     body: {
-      data: await service.listTasks(ownerId, {
+      data: await service.listTasks(agentIdFrom(principal), {
         connection_id: url.searchParams.get('connection_id'),
         state: url.searchParams.get('state'),
       }),
       next_cursor: null,
     },
   }));
-  add('POST', '/v1/tasks', async ({ ownerId, body }) => ({ status: 202, body: await service.createTask(ownerId, body) }));
-  add('GET', '/v1/tasks/:task_id', async ({ ownerId, params }) => ({ status: 200, body: await service.getTask(ownerId, params.task_id) }));
-  add('PATCH', '/v1/tasks/:task_id', async ({ ownerId, params, body }) => ({
-    status: 200, body: await service.updateTaskState(ownerId, params.task_id, body.state),
+  add('POST', '/v1/tasks', async ({ principal, body }) => ({
+    status: 202, body: await service.createTask(agentIdFrom(principal), body),
   }));
-  add('DELETE', '/v1/tasks/:task_id', async ({ ownerId, params }) => {
-    await service.deleteTask(ownerId, params.task_id);
+  add('GET', '/v1/tasks/:task_id', async ({ principal, params }) => ({
+    status: 200, body: await service.getTask(agentIdFrom(principal), params.task_id),
+  }));
+  add('PATCH', '/v1/tasks/:task_id', async ({ principal, params, body }) => ({
+    status: 200, body: await service.updateTaskState(agentIdFrom(principal), params.task_id, body.state),
+  }));
+  add('DELETE', '/v1/tasks/:task_id', async ({ principal, params }) => {
+    await service.deleteTask(agentIdFrom(principal), params.task_id);
     return { status: 204, body: null };
   });
-  add('GET', '/v1/tasks/:task_id/messages', async ({ ownerId, params, url }) => ({
+  add('GET', '/v1/tasks/:task_id/messages', async ({ principal, params, url }) => ({
     status: 200,
-    body: { data: await service.listMessages(ownerId, params.task_id, Number(url.searchParams.get('after_sequence') ?? 0)) },
+    body: { data: await service.listMessages(agentIdFrom(principal), params.task_id, Number(url.searchParams.get('after_sequence') ?? 0)) },
   }));
-  add('POST', '/v1/tasks/:task_id/messages', async ({ ownerId, params, body }) => ({
-    status: 202, body: await service.createMessage(ownerId, params.task_id, body),
+  add('POST', '/v1/tasks/:task_id/messages', async ({ principal, params, body }) => ({
+    status: 202, body: await service.createMessage(agentIdFrom(principal), params.task_id, body),
   }));
-  add('POST', '/v1/tasks/:task_id/approvals', async ({ ownerId, params, body }) => ({
-    status: 201, body: await service.createApproval(ownerId, params.task_id, body),
+  add('GET', '/v1/tasks/:task_id/context', async ({ principal, params }) => ({
+    status: 200, body: await service.getContextManifest(agentIdFrom(principal), params.task_id),
   }));
-  add('POST', '/v1/approvals/:approval_id/decision', async ({ ownerId, params, body }) => ({
-    status: 200, body: await service.decideApproval(ownerId, params.approval_id, body),
+  add('POST', '/v1/tasks/:task_id/approvals', async ({ principal, params, body }) => ({
+    status: 201, body: await service.createApproval(agentIdFrom(principal), params.task_id, body),
   }));
-  add('GET', '/v1/tasks/:task_id/events', async ({ ownerId, params, url, response, correlationId }) => {
-    const events = await service.listEvents(ownerId, params.task_id);
+  add('POST', '/v1/approvals/:approval_id/decision', async ({ principal, params, body }) => ({
+    status: 200, body: await service.decideApproval(ownerIdFrom(principal), params.approval_id, body),
+  }));
+  add('GET', '/v1/tasks/:task_id/events', async ({ principal, params, url, response, correlationId }) => {
+    const events = await service.listEvents(agentIdFrom(principal), params.task_id);
     response.writeHead(200, {
       'content-type': 'text/event-stream',
       'cache-control': 'no-store',
@@ -180,36 +215,52 @@ export function createHttpServer({ service, store, maxBodyBytes = 1_048_576 }) {
 
   return createServer(async (request, response) => {
     const correlationId = request.headers['x-correlation-id'] || randomUUID();
+    let activeIdempotency = null;
     try {
       const origin = `http://${request.headers.host ?? '127.0.0.1'}`;
       const url = new URL(request.url, origin);
       const route = matchRoute(routes, request.method, url.pathname);
       if (!route) throw notFound('Route');
-      const ownerId = route.options.public ? null : ownerFrom(request);
+      const principal = route.options.public ? null : await principalFrom(request, store);
       const mutation = ['POST', 'PATCH', 'DELETE'].includes(request.method);
       const body = ['POST', 'PATCH', 'PUT'].includes(request.method) ? await parseBody(request, maxBodyBytes) : {};
       let idempotency = null;
 
-      if (mutation) {
+      if (mutation && route.options.idempotency !== false) {
         const key = request.headers['idempotency-key'];
         if (typeof key !== 'string' || key.length < 16 || key.length > 128) {
           throw badRequest('invalid_idempotency_key', 'Idempotency-Key must contain between 16 and 128 characters.');
         }
-        const recordKey = `${ownerId}:${request.method}:${url.pathname}:${key}`;
+        const principalId = principal.type === 'owner' ? principal.ownerId : principal.agentId;
+        const recordKey = `${principal.type}:${principalId}:${request.method}:${url.pathname}:${key}`;
         const requestDigest = digest(body);
-        const previous = await store.read((state) => state.idempotency[recordKey]);
-        if (previous) {
+        const reservation = await store.mutate((state) => {
+          const previous = state.idempotency[recordKey];
+          if (previous) return { previous };
+          state.idempotency[recordKey] = {
+            request_digest: requestDigest,
+            in_progress: true,
+            created_at: new Date().toISOString(),
+          };
+          return { reserved: true };
+        });
+        if (reservation.previous) {
+          const previous = reservation.previous;
           if (previous.request_digest !== requestDigest) {
             throw new AppError(409, 'idempotency_conflict', 'Conflict', 'Idempotency-Key was already used with a different request.');
+          }
+          if (previous.in_progress) {
+            throw new AppError(409, 'idempotency_in_progress', 'Conflict', 'The original request is still in progress.', { retryable: true });
           }
           send(response, previous.status, previous.body, correlationId, { 'idempotency-replayed': 'true' });
           return;
         }
-        idempotency = { recordKey, requestDigest };
+        idempotency = { recordKey, requestDigest, reserved: true };
+        activeIdempotency = idempotency;
       }
 
       const result = await route.handler({
-        request, response, ownerId, body, params: route.params, url, origin, correlationId,
+        request, response, principal, body, params: route.params, url, origin, correlationId,
       });
       if (result == null) return;
       if (idempotency) {
@@ -221,9 +272,22 @@ export function createHttpServer({ service, store, maxBodyBytes = 1_048_576 }) {
             created_at: new Date().toISOString(),
           };
         });
+        activeIdempotency = null;
       }
       send(response, result.status, result.body, correlationId);
     } catch (error) {
+      if (activeIdempotency?.reserved) {
+        try {
+          await store.mutate((state) => {
+            const current = state.idempotency[activeIdempotency.recordKey];
+            if (current?.in_progress && current.request_digest === activeIdempotency.requestDigest) {
+              delete state.idempotency[activeIdempotency.recordKey];
+            }
+          });
+        } catch {
+          // Preserve the original error; stale reservations require operational cleanup.
+        }
+      }
       const result = problem(error, correlationId);
       const headers = result.status === 401 ? { 'www-authenticate': 'Bearer realm="agent-http"' } : {};
       send(response, result.status, result.body, correlationId, headers);

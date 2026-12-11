@@ -11,6 +11,8 @@ webhooks, and legacy transports are adapters rather than core protocol choices.
   model, rollout plan, and cost estimates.
 - [openapi.yaml](./openapi.yaml) — a small Duffel-style HTTP API contract for
   agents, connections, tasks, messages, approvals, and events.
+- [docs/context-isolation.md](./docs/context-isolation.md) — how agents share a
+  minimum task context without sharing or mixing private memory.
 
 ## Run locally
 
@@ -23,14 +25,24 @@ npm start
 The server listens on `http://127.0.0.1:8787` and persists development data to
 `data/relay.json`. Use `AGENT_HTTP_DATA_FILE=:memory:` for an ephemeral store.
 
-Development authentication uses an owner-scoped bearer token:
+Development control-plane authentication uses an owner-scoped bearer token:
 
 ```text
 Authorization: Bearer dev_owner_alice
 ```
 
-This development mechanism is intentionally replaceable and must not be used in
-production. See the design document for the OIDC/workload identity model.
+Register an agent, then rotate its data-plane credential once and use the
+returned `aht_*` bearer token for tasks, messages, context, and event endpoints:
+
+```text
+POST /v1/agents/{agent_id}/credential
+Authorization: Bearer dev_owner_alice
+```
+
+Agent credentials are stored only as SHA-256 digests and rotation immediately
+revokes the previous credential. The owner-token mechanism is self-asserted and
+must not be used in production. See the design document for the OIDC/workload
+identity model.
 
 Run the integration tests:
 

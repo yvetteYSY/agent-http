@@ -6,6 +6,7 @@ function initialState() {
   return {
     version: 1,
     agents: {},
+    agent_credentials: {},
     connections: {},
     tasks: {},
     messages: {},
@@ -49,6 +50,7 @@ export class JsonStore {
     this.state = initialState();
     this.loaded = false;
     this.writeChain = Promise.resolve();
+    this.mutationChain = Promise.resolve();
     this.listeners = new Map();
   }
 
@@ -78,15 +80,21 @@ export class JsonStore {
 
   async mutate(operation) {
     await this.load();
-    const draft = structuredClone(this.state);
-    const result = operation(draft);
-    this.state = draft;
-    await this.persist();
-    return result;
+    const run = async () => {
+      const draft = structuredClone(this.state);
+      const result = operation(draft);
+      this.state = draft;
+      await this.persist();
+      return result;
+    };
+    const pending = this.mutationChain.then(run, run);
+    this.mutationChain = pending.then(() => undefined, () => undefined);
+    return pending;
   }
 
   async read(operation) {
     await this.load();
+    await this.mutationChain;
     return operation(this.state);
   }
 
