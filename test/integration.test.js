@@ -76,6 +76,20 @@ describe('Cross-Agent Network end-to-end flow', () => {
     businessAccessToken = result.body.access_token;
   });
 
+  test('accepts extensible provider identifiers and rejects malformed ones', async () => {
+    let result = await api('alice', 'POST', '/v1/agents', {
+      name: 'Grok Agent', provider: 'xai',
+    });
+    assert.equal(result.response.status, 201);
+    assert.equal(result.body.provider, 'xai');
+
+    result = await api('alice', 'POST', '/v1/agents', {
+      name: 'Invalid Provider Agent', provider: 'XAI / unsafe',
+    });
+    assert.equal(result.response.status, 400);
+    assert.match(result.body.type, /invalid_provider/);
+  });
+
   test('requires the receiving owner to accept a bounded grant', async () => {
     const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
     const proposedGrant = {

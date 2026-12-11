@@ -22,6 +22,9 @@ layer.](./assets/cross-agent-network-overall-flow.png)
   minimum task context without sharing or mixing private memory.
 - [docs/real-agent-demo.md](./docs/real-agent-demo.md) — run two live
   model-backed agents through the network and verify the isolation boundary.
+- [docs/grok-muse-demo.md](./docs/grok-muse-demo.md) — run a cross-provider
+  Grok-to-Muse task and verify that their credentials and private contexts stay
+  outside the shared compartment.
 
 ## Run locally
 
@@ -66,6 +69,14 @@ Run the live two-agent demo with an OpenAI API key:
 ```bash
 export OPENAI_API_KEY="your_api_key_here"
 npm run demo:openai
+```
+
+Run the cross-provider Grok and Muse demo with separate xAI and Meta keys:
+
+```bash
+export XAI_API_KEY="your_xai_key"
+export MODEL_API_KEY="your_meta_model_api_key"
+npm run demo:grok-muse
 ```
 
 See [docs/quickstart.md](./docs/quickstart.md) for a complete two-owner C2B

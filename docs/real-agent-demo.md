@@ -1,5 +1,8 @@
 # Test with two real agents
 
+For a cross-provider example using one Grok agent and one Muse agent, see
+[grok-muse-demo.md](./grok-muse-demo.md).
+
 The OpenAI demo runs two separate model-backed agents through one temporary
 Cross-Agent Network server:
 

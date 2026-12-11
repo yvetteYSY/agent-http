@@ -486,7 +486,10 @@ components:
           maxLength: 100
         provider:
           type: string
-          enum: [a2a, mcp, custom, email, provider]
+          pattern: '^[a-z][a-z0-9._-]{0,63}$'
+          maxLength: 64
+          examples: [a2a, mcp, xai, meta, openai, custom]
+          description: Extensible provider or runtime identifier; this is metadata, not an authorization boundary.
         agent_card_url:
           type: [string, 'null']
           format: uri

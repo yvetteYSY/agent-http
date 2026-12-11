@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { badRequest, conflict, forbidden, notFound } from './errors.js';
 import { digest } from './store.js';
 
-const PROVIDERS = new Set(['a2a', 'mcp', 'custom', 'email', 'provider']);
+const PROVIDER_ID = /^[a-z][a-z0-9._-]{0,63}$/;
 const PRIVACY_MODES = new Set(['managed', 'sealed', 'self_hosted']);
 const SENSITIVITY = new Set(['public', 'internal', 'confidential', 'restricted']);
 const TERMINAL_TASK_STATES = new Set(['completed', 'failed', 'canceled', 'expired']);
@@ -139,7 +139,12 @@ export class RelayService {
 
   async createAgent(ownerId, input) {
     const name = assertString(input.name, 'name', { max: 100 });
-    if (!PROVIDERS.has(input.provider)) throw badRequest('invalid_provider', 'provider is not supported.');
+    if (typeof input.provider !== 'string' || !PROVIDER_ID.test(input.provider)) {
+      throw badRequest(
+        'invalid_provider',
+        'provider must be a lowercase identifier of 1–64 letters, digits, dots, underscores, or hyphens.',
+      );
+    }
     if (input.agent_card_url != null) {
       try { new URL(input.agent_card_url); } catch { throw badRequest('invalid_url', 'agent_card_url must be an absolute URL.'); }
     }
