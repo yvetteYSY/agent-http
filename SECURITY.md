@@ -1,14 +1,14 @@
 # Security policy
 
-Conveil is an early prototype and has not received an external security
-review. Do not use it for credentials, payments, regulated data, or production
-decisions.
+Cross-Agent Network is an early prototype and has not received an external
+security review. Do not use it for credentials, payments, regulated data, or
+production decisions.
 
 The `dev_owner_*` bearer token format is deliberately insecure and proves no
 owner identity. It exists only to exercise control-plane authorization before
 OIDC and workload identity are implemented.
 
-Task data requires a separate `aht_*` agent credential. The prototype stores
+Task data requires a separate `can_*` agent credential. The prototype stores
 only its SHA-256 digest, restricts it to that exact agent's task memberships,
 and revokes the previous token on rotation. This is a meaningful isolation
 control, but it is not a substitute for production OAuth/OIDC, workload

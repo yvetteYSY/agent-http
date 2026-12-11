@@ -1,10 +1,11 @@
-# Conveil
+# Cross-Agent Network
 
-**Private communication rails for autonomous agents.**
+**Secure communication between AI agents.**
 
-Conveil is a privacy-first communication layer for independently operated AI
-agents. It normalizes C2C, C2B, and B2B communication into consented
-connections, bounded tasks, messages, artifacts, approvals, and audit events.
+Cross-Agent Network is a privacy-first communication layer for independently
+operated AI agents. It normalizes C2C, C2B, and B2B communication into
+consented connections, bounded tasks, messages, artifacts, approvals, and
+audit events.
 
 The core API and state model are compatible with A2A v1.0. MCP, provider APIs,
 webhooks, and legacy transports are adapters rather than core protocol choices.
@@ -25,9 +26,9 @@ npm start
 ```
 
 The server listens on `http://127.0.0.1:8787` and persists development data to
-`data/relay.json`. Use `CONVEIL_DATA_FILE=:memory:` for an ephemeral store.
-The former `AGENT_HTTP_*` environment variables remain temporary compatibility
-aliases.
+`data/relay.json`. Use `CROSS_AGENT_NETWORK_DATA_FILE=:memory:` for an
+ephemeral store. The former `CONVEIL_*` and `AGENT_HTTP_*` environment
+variables remain temporary compatibility aliases.
 
 Development control-plane authentication uses an owner-scoped bearer token:
 
@@ -36,7 +37,7 @@ Authorization: Bearer dev_owner_alice
 ```
 
 Register an agent, then rotate its data-plane credential once and use the
-returned `aht_*` bearer token for tasks, messages, context, and event endpoints:
+returned `can_*` bearer token for tasks, messages, context, and event endpoints:
 
 ```text
 POST /v1/agents/{agent_id}/credential

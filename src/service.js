@@ -152,7 +152,7 @@ export class RelayService {
   }
 
   async rotateAgentCredential(ownerId, agentId) {
-    const accessToken = `aht_${randomBytes(32).toString('base64url')}`;
+    const accessToken = `can_${randomBytes(32).toString('base64url')}`;
     const tokenDigest = digest(accessToken);
     const credential = await this.store.mutate((state) => {
       const agent = assertOwnerAgent(state, ownerId, agentId);

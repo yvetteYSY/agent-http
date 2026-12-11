@@ -6,7 +6,7 @@ hotel-owned agent, delegates one task, and returns a structured offer.
 Start the service:
 
 ```bash
-CONVEIL_DATA_FILE=:memory: npm start
+CROSS_AGENT_NETWORK_DATA_FILE=:memory: npm start
 ```
 
 All ordinary mutations require an `Idempotency-Key`. Development owner

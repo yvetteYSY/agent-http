@@ -1,7 +1,7 @@
 {
-  "name": "conveil",
+  "name": "cross-agent-network",
   "version": "0.2.0",
-  "description": "A privacy-first communication layer for independently operated AI agents",
+  "description": "A secure, privacy-first communication network for independently operated AI agents",
   "type": "module",
   "private": true,
   "engines": { "node": ">=22" },

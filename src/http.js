@@ -33,9 +33,9 @@ async function principalFrom(request, store) {
     if (!/^owner_[a-zA-Z0-9_-]{1,100}$/.test(ownerId)) throw unauthorized();
     return { type: 'owner', ownerId };
   }
-  if (authorization?.startsWith('Bearer aht_')) {
+  if (authorization?.startsWith('Bearer can_') || authorization?.startsWith('Bearer aht_')) {
     const accessToken = authorization.slice('Bearer '.length);
-    if (!/^aht_[a-zA-Z0-9_-]{40,100}$/.test(accessToken)) throw unauthorized();
+    if (!/^(?:can|aht)_[a-zA-Z0-9_-]{40,100}$/.test(accessToken)) throw unauthorized();
     const credential = await store.read((state) => state.agent_credentials[digest(accessToken)]);
     if (!credential || credential.revoked_at != null) throw unauthorized('The agent credential is invalid or revoked.');
     return { type: 'agent', agentId: credential.agent_id };
@@ -91,7 +91,7 @@ function problem(error, correlationId) {
   return {
     status: known.status,
     body: {
-      type: `urn:conveil:problem:${known.code}`,
+      type: `urn:cross-agent-network:problem:${known.code}`,
       title: known.title,
       status: known.status,
       detail: known.detail,
@@ -103,11 +103,11 @@ function problem(error, correlationId) {
 
 function discoveryCard(origin) {
   return {
-    name: 'Conveil',
+    name: 'Cross-Agent Network',
     description: 'Privacy-first C2C, C2B, and B2B task relay for independently operated agents.',
     supportedInterfaces: [{
       url: `${origin}/v1`,
-      protocolBinding: 'urn:conveil:binding:rest:v1',
+      protocolBinding: 'urn:cross-agent-network:binding:rest:v1',
       protocolVersion: '0.2',
     }],
     capabilities: { streaming: true, pushNotifications: false, extendedAgentCard: false },
@@ -289,7 +289,7 @@ export function createHttpServer({ service, store, maxBodyBytes = 1_048_576 }) {
         }
       }
       const result = problem(error, correlationId);
-      const headers = result.status === 401 ? { 'www-authenticate': 'Bearer realm="conveil"' } : {};
+      const headers = result.status === 401 ? { 'www-authenticate': 'Bearer realm="cross-agent-network"' } : {};
       send(response, result.status, result.body, correlationId, headers);
     }
   });

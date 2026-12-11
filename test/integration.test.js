@@ -42,7 +42,7 @@ after(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
-describe('Conveil end-to-end flow', () => {
+describe('Cross-Agent Network end-to-end flow', () => {
   let consumerAgent;
   let businessAgent;
   let consumerAccessToken;
@@ -55,7 +55,7 @@ describe('Conveil end-to-end flow', () => {
     const card = await response.json();
     assert.equal(response.status, 200);
     assert.equal(card.supportedInterfaces[0].protocolVersion, '0.2');
-    assert.match(card.supportedInterfaces[0].protocolBinding, /conveil/);
+    assert.match(card.supportedInterfaces[0].protocolBinding, /cross-agent-network/);
   });
 
   test('registers independently owned agents', async () => {
@@ -264,7 +264,7 @@ describe('Conveil end-to-end flow', () => {
       objective: 'This must not be accepted.',
     });
     assert.equal(result.response.status, 409);
-    assert.equal(result.body.type, 'urn:conveil:problem:connection_not_active');
+    assert.equal(result.body.type, 'urn:cross-agent-network:problem:connection_not_active');
   });
 });
 

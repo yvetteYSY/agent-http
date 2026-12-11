@@ -1,8 +1,8 @@
 # Context sharing and isolation
 
-Conveil does not create one shared memory for connected agents. It creates a
-small, temporary compartment for each task. Only content deliberately placed in
-that compartment is shared.
+Cross-Agent Network does not create one shared memory for connected agents. It
+creates a small, temporary compartment for each task. Only content deliberately
+placed in that compartment is shared.
 
 ```text
 Agent A private memory                 Agent B private memory
@@ -79,11 +79,11 @@ policy in addition to relay checks.
 
 ## Non-transitive trust
 
-Permission from A to B does not give B permission to send A's data to C. Conveil
-does not support referencing one task's context from another task, and the
-default policy prohibits onward sharing. A future delegation flow must obtain a
-new, explicit grant naming the selected source material, destination agent,
-purpose, and expiry.
+Permission from A to B does not give B permission to send A's data to C.
+Cross-Agent Network does not support referencing one task's context from
+another task, and the default policy prohibits onward sharing. A future
+delegation flow must obtain a new, explicit grant naming the selected source
+material, destination agent, purpose, and expiry.
 
 Once plaintext has been delivered, no wire protocol can prove that a malicious
 receiver deleted it or did not copy it elsewhere. Sealed mode hides payloads

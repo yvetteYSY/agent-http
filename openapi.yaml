@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Conveil API
+  title: Cross-Agent Network API
   version: 0.2.0
   description: >-
     A privacy-first convenience API for connecting agents and exchanging bounded
@@ -17,7 +17,9 @@ paths:
       security: []
       responses:
         '200':
-          description: Agent Card-shaped discovery document declaring the Conveil custom binding.
+          description: >-
+            Agent Card-shaped discovery document declaring the Cross-Agent
+            Network custom binding.
           content:
             application/json:
               schema:
@@ -426,7 +428,7 @@ components:
       type: http
       scheme: bearer
       description: >-
-        Data-plane credential bound to one exact agent ID. Development aht_*
+        Data-plane credential bound to one exact agent ID. Development can_*
         credentials are stored as SHA-256 digests and rotate destructively.
         Production uses short-lived, audience-bound workload credentials.
   parameters:
