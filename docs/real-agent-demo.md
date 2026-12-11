@@ -3,6 +3,33 @@
 For a cross-provider example using one Grok agent and one Muse agent, see
 [grok-muse-demo.md](./grok-muse-demo.md).
 
+## Run two local agents with Ollama
+
+This is the fastest private test path. It uses real local inference and needs no
+cloud API key. Each run creates two fresh Cross-Agent Network identities with
+different credentials and private instructions. Both currently use the same
+local model runtime, but they never share private prompt context.
+
+With Ollama running and `qwen3:8b` installed:
+
+```bash
+npm run demo:ollama
+```
+
+Select another installed model or compatible local endpoint if needed:
+
+```bash
+OLLAMA_MODEL="your-model" \
+OLLAMA_RESPONSES_ENDPOINT="http://127.0.0.1:11434/v1/responses" \
+npm run demo:ollama
+```
+
+The local demo is ephemeral: it creates the agents, credentials, consent grant,
+task, messages, and audit records in memory, verifies the isolation boundary,
+and deletes the state when the process exits.
+
+## Run two agents with OpenAI
+
 The OpenAI demo runs two separate model-backed agents through one temporary
 Cross-Agent Network server:
 

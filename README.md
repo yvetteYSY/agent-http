@@ -20,7 +20,8 @@ Network while both private memories stay local.](./assets/cross-agent-network-ov
 - [docs/context-isolation.md](./docs/context-isolation.md) — how agents share a
   minimum task context without sharing or mixing private memory.
 - [docs/real-agent-demo.md](./docs/real-agent-demo.md) — run two live
-  model-backed agents through the network and verify the isolation boundary.
+  model-backed agents locally with Ollama or through OpenAI, and verify the
+  isolation boundary.
 - [docs/grok-muse-demo.md](./docs/grok-muse-demo.md) — run a cross-provider
   Muse-to-Grok task and verify that credentials and private contexts stay
   outside the shared compartment.
@@ -61,6 +62,12 @@ Run the integration tests:
 
 ```bash
 npm test
+```
+
+Run two real local agents with Ollama and the installed `qwen3:8b` model:
+
+```bash
+npm run demo:ollama
 ```
 
 Run the live two-agent demo with an OpenAI API key:
